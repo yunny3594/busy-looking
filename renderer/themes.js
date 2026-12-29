@@ -42,7 +42,7 @@
       flagText: '*',
       defaultFilter: 'text',
       hideTerminalByDefault: true,
-      hideSidebarByDefault: false,
+      hideSidebarByDefault: true,
       logoSvg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="2" fill="#185c37"/><path d="M8 7L16 17M16 7L8 17" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
     },
     notepad: {

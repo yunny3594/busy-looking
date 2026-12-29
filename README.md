@@ -1,6 +1,6 @@
 # busy-looking
 
-업무용 프로그램으로 완벽하게 위장하여 인터넷 서핑과 스텔스 미니 게임 6종을 즐길 수 있는 Windows Electron 데스크톱 앱입니다.
+업무용 프로그램으로 완벽하게 위장하여 인터넷 서핑과 스텔스 미니 게임 7종을 즐길 수 있는 Windows Electron 데스크톱 앱입니다.
 
 ## 주요 기능
 
@@ -53,4 +53,8 @@ npm start
 ```bash
 npm run build:exe
 ```
-빌드가 완료되면 `dist/dev-workspace-portable.exe`가 생성됩니다.
+빌드가 완료되면 `dist/busy-looking.exe`가 생성됩니다.
+
+---
+
+Created by **yunny**

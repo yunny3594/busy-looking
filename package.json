@@ -1,6 +1,7 @@
 {
   "name": "busy-looking",
   "version": "1.0.0",
+  "author": "yunny",
   "description": "Local TypeScript Development Workspace",
   "main": "main.js",
   "scripts": {
@@ -12,8 +13,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.local.devworkspace",
-    "productName": "dev-workspace",
+    "appId": "com.yunny.busylooking",
+    "productName": "busy-looking",
     "files": [
       "main.js",
       "preload.js",
@@ -29,7 +30,7 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "dev-workspace-portable.exe"
+      "artifactName": "busy-looking.exe"
     }
   }
 }

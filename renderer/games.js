@@ -1264,6 +1264,8 @@
     buildUI() {
       const colHeaders = ['A','B','C','D','E','F','G','H','I','J']
         .map((ch) => `<div class="tet-col-hd">${ch}</div>`).join('');
+      const extraColHeaders = ['K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z']
+        .map((ch) => `<div class="tet-col-hd tet-col-extra">${ch}</div>`).join('');
 
       this.rootEl.innerHTML = `
         <div class="g-toolbar">
@@ -1276,6 +1278,11 @@
           <button class="mini-pill" id="tet-reset-btn">새 게임</button>
         </div>
         <div class="g-body tet-body">
+          <div class="tet-excel-top-bar">
+            <div class="tet-corner">fx</div>
+            ${colHeaders}
+            ${extraColHeaders}
+          </div>
           <div class="tet-layout">
             <div class="tet-sheet-box">
               <div class="tet-header-row">
@@ -1336,8 +1343,10 @@
       this.linesEl = this.rootEl.querySelector('#tet-s-lines');
       this.levelEl = this.rootEl.querySelector('#tet-s-level');
 
-      // Build static row numbers 1..20 and 200 cells once for ultra-smooth rendering
-      this.rowNumsEl.innerHTML = Array.from({ length: this.ROWS }, (_, i) => `<div class="tet-row-hd">${i + 1}</div>`).join('');
+      // Build row numbers (1..20 + extra sheet rows in Excel mode) and 200 cells once
+      const rowNumsHtml = Array.from({ length: this.ROWS }, (_, i) => `<div class="tet-row-hd">${i + 1}</div>`).join('');
+      const extraRowNumsHtml = Array.from({ length: 20 }, (_, i) => `<div class="tet-row-hd tet-row-extra">${this.ROWS + i + 1}</div>`).join('');
+      this.rowNumsEl.innerHTML = rowNumsHtml + extraRowNumsHtml;
       this.cellEls = [];
       this.gridEl.innerHTML = '';
       for (let r = 0; r < this.ROWS; r++) {

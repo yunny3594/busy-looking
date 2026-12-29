@@ -2648,3 +2648,400 @@ body.theme-light .tet-keys-help code {
 body.theme-light .tet-safe-note {
   color: #185c37;
 }
+
+/* ==================== Excel Mode: Full-Sheet Zero-Margin & Cell-Style Buttons ==================== */
+.tet-excel-top-bar {
+  display: none;
+}
+
+.tet-row-extra {
+  display: none;
+}
+
+/* Hide VS Code activity bar clutter slightly in Excel mode */
+body.theme-excel .activity-bar {
+  width: 34px;
+  background: #f3f3f3;
+  border-right: 1px solid #d4d4d4;
+}
+
+body.theme-excel .activity-btn {
+  width: 34px;
+  height: 34px;
+}
+
+/* Zero-gap Excel sheet-style tabs & toolbars */
+body.theme-excel .tab-bar {
+  height: 28px;
+  background: #f3f3f3;
+  border-bottom: 1px solid #bfbfbf;
+}
+
+body.theme-excel .tab {
+  height: 28px;
+  border-radius: 0;
+  font-size: 11.5px;
+  padding: 0 12px;
+  background: #eaeaea;
+  border-right: 1px solid #cccccc;
+  border-top: none;
+  border-bottom: 2px solid transparent;
+}
+
+body.theme-excel .tab.active {
+  background: #ffffff;
+  color: #185c37;
+  border-bottom-color: #217346;
+}
+
+body.theme-excel .game-switcher-bar {
+  padding: 0;
+  gap: 0;
+  background: #f3f3f3;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+body.theme-excel .game-tab-btn {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 2px solid transparent;
+  padding: 0 12px;
+  height: 24px;
+  font-size: 11.5px;
+  background: #f3f3f3;
+  color: #444444;
+}
+
+body.theme-excel .game-tab-btn:hover {
+  background: #e6eee9;
+  color: #185c37;
+}
+
+body.theme-excel .game-tab-btn.active {
+  background: #ffffff;
+  color: #185c37;
+  font-weight: 700;
+  border-bottom-color: #217346;
+}
+
+/* All buttons become flat, square, 1px-bordered Excel cells */
+body.theme-excel .ms-diff-bar,
+body.theme-excel .g-toolbar {
+  padding: 0;
+  gap: 0;
+  background: #ffffff;
+  border-bottom: 1px solid #d4d4d4;
+  min-height: 24px;
+}
+
+body.theme-excel .g-title,
+body.theme-excel .g-stat {
+  margin: 0;
+  padding: 0 10px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  border-right: 1px solid #d4d4d4;
+  font-size: 11.5px;
+  background: #f9faf9;
+  color: #333333;
+}
+
+body.theme-excel .g-title {
+  background: #e9f2ec;
+  color: #184d30;
+  font-weight: 700;
+}
+
+body.theme-excel .mini-pill {
+  border-radius: 0 !important;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  height: 24px;
+  padding: 0 10px;
+  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+  background: #ffffff;
+  color: #222222;
+  margin: 0;
+}
+
+body.theme-excel .mini-pill:hover {
+  background: #eef5f0;
+  color: #185c37;
+}
+
+body.theme-excel .mini-pill.active {
+  background: #e2efda;
+  color: #185c37;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #217346;
+}
+
+body.theme-excel .ms-custom-inputs {
+  gap: 0;
+}
+
+body.theme-excel .ms-custom-inputs label {
+  height: 24px;
+  padding: 0 6px;
+  border-right: 1px solid #d4d4d4;
+  background: #f9faf9;
+  font-size: 11px;
+}
+
+body.theme-excel .ms-custom-inputs input {
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid #e0e0e0;
+  height: 22px;
+  width: 40px;
+  text-align: right;
+  background: #ffffff;
+}
+
+/* Zero-margin full Excel sheet background on right pane */
+body.theme-excel .ms-code-header,
+body.theme-excel .ms-code-footer {
+  padding: 3px 8px;
+  font-size: 11.5px;
+  background: #f8f9f8;
+  border-color: #d4d4d4;
+}
+
+body.theme-excel .ms-board-scroll {
+  padding: 0;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #e2e2e2 1px, transparent 1px),
+    linear-gradient(to bottom, #e2e2e2 1px, transparent 1px);
+  background-size: 23px 23px;
+  background-position: 28px 0;
+}
+
+body.theme-excel .ms-board-wrap {
+  gap: 0;
+}
+
+body.theme-excel .ms-gutter {
+  min-width: 28px;
+  width: 28px;
+  background: #f3f3f3;
+  border-right: 1px solid #bfbfbf;
+  text-align: center;
+  font-size: 10.5px;
+  color: #555555;
+}
+
+body.theme-excel .ms-gutter-row {
+  height: 23px;
+  line-height: 23px;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+body.theme-excel .ms-grid {
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  padding: 0;
+  gap: 1px;
+  background: #d4d4d4;
+}
+
+/* Full-sheet Excel background for ALL other games (zero padding!) */
+body.theme-excel .g-body {
+  padding: 0;
+  gap: 0;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #e4e4e4 1px, transparent 1px),
+    linear-gradient(to bottom, #e4e4e4 1px, transparent 1px);
+  background-size: 68px 24px;
+}
+
+body.theme-excel .g-hint,
+body.theme-excel .g-msg {
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 11px;
+}
+
+/* Excel Full-Sheet Tetris: A~Z top header + 1~40 row header + seamless cell grid */
+body.theme-excel .tet-body {
+  background-size: var(--tet-cw) var(--tet-ch);
+  background-position: 28px 20px;
+  overflow: auto;
+}
+
+body.theme-excel .tet-excel-top-bar {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #f3f3f3;
+  border-bottom: 1px solid #bfbfbf;
+  width: max-content;
+  min-width: 100%;
+}
+
+body.theme-excel .tet-excel-top-bar .tet-col-hd {
+  flex-shrink: 0;
+  border-right: 1px solid #d4d4d4;
+  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+}
+
+body.theme-excel .tet-excel-top-bar .tet-corner {
+  flex-shrink: 0;
+  border-right: 1px solid #bfbfbf;
+}
+
+body.theme-excel .tet-sheet-box {
+  border: none;
+  background: transparent;
+}
+
+body.theme-excel .tet-sheet-box .tet-header-row {
+  display: none;
+}
+
+body.theme-excel .tet-row-nums {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  border-right: 1px solid #bfbfbf;
+}
+
+body.theme-excel .tet-row-extra {
+  display: flex;
+}
+
+body.theme-excel .tet-layout {
+  gap: 0;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+}
+
+body.theme-excel .tet-board-wrap {
+  border-right: 1px solid #a6c4b1;
+  border-bottom: 1px solid #a6c4b1;
+}
+
+body.theme-excel .tet-side {
+  margin-left: var(--tet-cw);
+  margin-top: var(--tet-ch);
+  gap: 0;
+  min-width: calc(var(--tet-cw) * 6);
+}
+
+body.theme-excel .tet-panel {
+  border-radius: 0;
+  border: 1px solid #bfbfbf;
+  border-bottom: none;
+}
+
+body.theme-excel .tet-stats-panel {
+  border-bottom: 1px solid #bfbfbf;
+}
+
+body.theme-excel .tet-keys-help {
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-top: none;
+  padding: 6px 8px;
+}
+
+body.theme-excel .tet-keys-help code {
+  border-radius: 0;
+  background: #f3f3f3;
+}
+
+/* Excel cell-styled game controls for 2048, Sudoku, Nonogram, Bulls&Cows, Solitaire */
+body.theme-excel .g2048-grid {
+  border-left: none;
+  border-top: none;
+}
+
+body.theme-excel .g2048-controls {
+  gap: 0;
+}
+
+body.theme-excel .g2048-pad {
+  gap: 0;
+  border-top: 1px solid #d4d4d4;
+  border-left: 1px solid #d4d4d4;
+  margin-top: 24px;
+}
+
+body.theme-excel .g2048-pad-row {
+  gap: 0;
+}
+
+body.theme-excel .g2048-pad .mini-pill {
+  border: 1px solid #d4d4d4;
+  width: 68px;
+  height: 24px;
+}
+
+body.theme-excel .sdk-grid {
+  border-left: none;
+  border-top: none;
+}
+
+body.theme-excel .sdk-numpad {
+  gap: 0;
+  border-top: 1px solid #d4d4d4;
+  border-left: 1px solid #d4d4d4;
+  max-width: none;
+}
+
+body.theme-excel .sdk-num-btn {
+  border-radius: 0 !important;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  min-width: 34px;
+  height: 28px;
+}
+
+body.theme-excel .bc-body {
+  max-width: none;
+}
+
+body.theme-excel .bc-log {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid #d4d4d4;
+  background: transparent;
+}
+
+body.theme-excel .bc-input-row {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid #bfbfbf;
+  padding: 0 0 0 8px;
+  height: 26px;
+}
+
+body.theme-excel .sol-body {
+  gap: 0;
+}
+
+body.theme-excel .sol-top {
+  padding: 6px;
+  border-bottom: 1px solid #d4d4d4;
+  max-width: none;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+body.theme-excel .sol-tableau {
+  padding: 6px;
+}
+
+body.theme-excel .sol-pile,
+body.theme-excel .sol-card {
+  border-radius: 0;
+}

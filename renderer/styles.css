@@ -2335,3 +2335,316 @@ body.theme-light .sdk-num-btn.done {
   border-color: #b7d1c2;
   color: #666666;
 }
+
+/* ==================== Game: Tetris (Excel Heatmap Disguise) ==================== */
+:root {
+  --tet-cw: 22px;
+  --tet-ch: 21px;
+}
+
+/* Larger, comfortable spreadsheet cells in Wide / Full Window mode */
+.app-root:not(.split-mode) {
+  --tet-cw: 30px;
+  --tet-ch: 26px;
+}
+
+.tet-body {
+  align-items: flex-start;
+}
+
+.tet-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tet-sheet-box {
+  border: 1px solid #3c3c3c;
+  background: #1e1e1e;
+  font-family: var(--font-mono);
+}
+
+.tet-header-row {
+  display: flex;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.tet-corner {
+  width: 28px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-style: italic;
+  color: #858585;
+  border-right: 1px solid #3c3c3c;
+}
+
+.tet-col-hd {
+  width: var(--tet-cw);
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  color: #8c8c8c;
+  border-right: 1px solid #2e2e32;
+}
+
+.tet-main-row {
+  display: flex;
+}
+
+.tet-row-nums {
+  width: 28px;
+  background: #252526;
+  border-right: 1px solid #3c3c3c;
+  display: flex;
+  flex-direction: column;
+}
+
+.tet-row-hd {
+  height: var(--tet-ch);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #858585;
+  border-bottom: 1px solid #2e2e32;
+}
+
+.tet-board-wrap {
+  position: relative;
+}
+
+.tet-grid {
+  display: grid;
+  grid-template-columns: repeat(10, var(--tet-cw));
+  grid-template-rows: repeat(20, var(--tet-ch));
+  background: #1b1b1d;
+}
+
+.tet-cell {
+  width: var(--tet-cw);
+  height: var(--tet-ch);
+  border-right: 1px solid #28282c;
+  border-bottom: 1px solid #28282c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.tet-cell.ghost {
+  background: rgba(156, 220, 254, 0.08);
+  outline: 1px dashed rgba(156, 220, 254, 0.35);
+  outline-offset: -2px;
+}
+
+/* Dark IDE Tetris Block Palette (Low-key muted colors) */
+.blk-I { background: #234357; color: #9cdcfe; }
+.blk-O { background: #4a4324; color: #dcdcaa; }
+.blk-T { background: #3f2b4a; color: #c586c0; }
+.blk-S { background: #224436; color: #4ec9b0; }
+.blk-Z { background: #4f292c; color: #f48771; }
+.blk-J { background: #263657; color: #75beff; }
+.blk-L { background: #4f3624; color: #ce9178; }
+
+.tet-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 26, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: center;
+  padding: 12px;
+}
+
+.tet-overlay-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e0e0e0;
+}
+
+.tet-overlay-sub {
+  font-size: 11.5px;
+  color: #a0a0a0;
+}
+
+.tet-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.tet-panel {
+  border: 1px solid #353539;
+  background: #252526;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.tet-panel-hd {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b5b5b5;
+  background: #2c2c2f;
+  border-bottom: 1px solid #353539;
+}
+
+.tet-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 18px);
+  grid-template-rows: repeat(4, 18px);
+  gap: 1px;
+  padding: 8px;
+  justify-content: center;
+}
+
+.tet-mini-cell {
+  width: 18px;
+  height: 18px;
+  background: #1e1e1e;
+  border: 1px solid #2b2b2f;
+}
+
+.tet-stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.tet-stat-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #303034;
+}
+
+.tet-stat-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+  color: #9cdcfe;
+}
+
+.tet-keys-help {
+  font-size: 11px;
+  color: #888888;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+.tet-keys-help code {
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  color: #cccccc;
+}
+
+.tet-safe-note {
+  color: #4ec9b0;
+  margin-top: 2px;
+}
+
+/* ==================== Light Theme (Excel / Notepad / HWP) Tetris ==================== */
+body.theme-light .tet-sheet-box {
+  border-color: #bfbfbf;
+  background: #ffffff;
+}
+
+body.theme-light .tet-header-row,
+body.theme-light .tet-row-nums {
+  background: #f3f3f3;
+  border-color: #d4d4d4;
+}
+
+body.theme-light .tet-corner,
+body.theme-light .tet-col-hd,
+body.theme-light .tet-row-hd {
+  color: #555555;
+  border-color: #d4d4d4;
+}
+
+body.theme-light .tet-grid {
+  background: #ffffff;
+}
+
+body.theme-light .tet-cell {
+  border-color: #e0e0e0;
+  color: #333333;
+}
+
+body.theme-light .tet-cell.ghost {
+  background: rgba(33, 115, 70, 0.08);
+  outline: 1px dashed #6b9e82;
+}
+
+/* Excel Conditional Formatting Pastel Heatmap Colors */
+body.theme-light .blk-I { background: #d0e4f5; color: #1b4b72; }
+body.theme-light .blk-O { background: #f8ecc2; color: #6e5200; }
+body.theme-light .blk-T { background: #e3d7ee; color: #4b2d69; }
+body.theme-light .blk-S { background: #d4ebdc; color: #185c37; }
+body.theme-light .blk-Z { background: #f5d5d8; color: #7a1f28; }
+body.theme-light .blk-J { background: #dce3f5; color: #223b73; }
+body.theme-light .blk-L { background: #f8dfc9; color: #7a4212; }
+
+body.theme-light .tet-overlay {
+  background: rgba(255, 255, 255, 0.84);
+}
+
+body.theme-light .tet-overlay-title { color: #185c37; }
+body.theme-light .tet-overlay-sub { color: #555555; }
+
+body.theme-light .tet-panel {
+  border-color: #d4d4d4;
+  background: #ffffff;
+}
+
+body.theme-light .tet-panel-hd {
+  background: #e9f2ec;
+  color: #184d30;
+  border-bottom-color: #d4d4d4;
+}
+
+body.theme-hwp .tet-panel-hd {
+  background: #eef3f8;
+  color: #155ca6;
+}
+
+body.theme-light .tet-mini-cell {
+  background: #fafafa;
+  border-color: #e4e4e4;
+}
+
+body.theme-light .tet-stat-table td {
+  border-bottom-color: #e6e6e6;
+  color: #333333;
+}
+
+body.theme-light .tet-stat-table td:last-child {
+  color: #185c37;
+}
+
+body.theme-light .tet-keys-help code {
+  background: #f0f0f0;
+  border-color: #cccccc;
+  color: #333333;
+}
+
+body.theme-light .tet-safe-note {
+  color: #185c37;
+}

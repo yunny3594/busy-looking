@@ -1231,11 +1231,489 @@
     }
   }
 
+  // =========================================================================
+  // 6. TETRIS (Excel Conditional-Formatting Heatmap Disguise)
+  // =========================================================================
+  class GameTetris {
+    constructor({ rootEl, onLog, onToggleWide }) {
+      this.rootEl = rootEl;
+      this.onLog = onLog || (() => {});
+      this.onToggleWide = onToggleWide || (() => {});
+
+      this.ROWS = 20;
+      this.COLS = 10;
+      this.SHAPES = {
+        I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+        O: [[1,1],[1,1]],
+        T: [[0,1,0],[1,1,1],[0,0,0]],
+        S: [[0,1,1],[1,1,0],[0,0,0]],
+        Z: [[1,1,0],[0,1,1],[0,0,0]],
+        J: [[1,0,0],[1,1,1],[0,0,0]],
+        L: [[0,0,1],[1,1,1],[0,0,0]],
+      };
+      // Disguised spreadsheet cell values per block type
+      this.CELL_LABELS = { I: '10', O: '20', T: '30', S: '40', Z: '50', J: '60', L: '70' };
+      this.best = Number(localStorage.getItem('devws_tetris_best') || 0);
+
+      this.timer = null;
+      this.state = 'ready'; // 'ready' | 'playing' | 'paused' | 'over'
+      this.buildUI();
+      this.initEmpty();
+    }
+
+    buildUI() {
+      const colHeaders = ['A','B','C','D','E','F','G','H','I','J']
+        .map((ch) => `<div class="tet-col-hd">${ch}</div>`).join('');
+
+      this.rootEl.innerHTML = `
+        <div class="g-toolbar">
+          <span class="g-title">테트리스 (분포 시트)</span>
+          <span class="g-stat" id="tet-top-stat">score: 0 | best: ${this.best}</span>
+          <div class="g-spacer"></div>
+          <button class="mini-pill" id="tet-wide-btn" title="엑셀 큰 창 / 분할 화면 전환 (Ctrl+\\)">큰 창 전환</button>
+          <button class="mini-pill active" id="tet-start-btn">시작 / 재개</button>
+          <button class="mini-pill" id="tet-pause-btn">일시정지 (P)</button>
+          <button class="mini-pill" id="tet-reset-btn">새 게임</button>
+        </div>
+        <div class="g-body tet-body">
+          <div class="tet-layout">
+            <div class="tet-sheet-box">
+              <div class="tet-header-row">
+                <div class="tet-corner">fx</div>
+                ${colHeaders}
+              </div>
+              <div class="tet-main-row">
+                <div class="tet-row-nums" id="tet-row-nums"></div>
+                <div class="tet-board-wrap">
+                  <div class="tet-grid" id="tet-grid"></div>
+                  <div class="tet-overlay" id="tet-overlay">
+                    <div class="tet-overlay-title" id="tet-overlay-title">시트 대기 중</div>
+                    <div class="tet-overlay-sub" id="tet-overlay-sub">Space 또는 [시작] 클릭으로 시작</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tet-side">
+              <div class="tet-panel">
+                <div class="tet-panel-hd">NEXT</div>
+                <div class="tet-mini-grid" id="tet-next"></div>
+              </div>
+              <div class="tet-panel">
+                <div class="tet-panel-hd">HOLD (C)</div>
+                <div class="tet-mini-grid" id="tet-hold"></div>
+              </div>
+              <div class="tet-panel tet-stats-panel">
+                <div class="tet-panel-hd">집계 요약</div>
+                <table class="tet-stat-table">
+                  <tr><td>점수</td><td id="tet-s-score">0</td></tr>
+                  <tr><td>최고</td><td id="tet-s-best">${this.best}</td></tr>
+                  <tr><td>라인</td><td id="tet-s-lines">0</td></tr>
+                  <tr><td>레벨</td><td id="tet-s-level">1</td></tr>
+                </table>
+              </div>
+              <div class="tet-keys-help">
+                <div><code>← →</code> 이동 · <code>↑ / X</code> 회전</div>
+                <div><code>↓</code> 내리기 · <code>Space</code> 즉시착지</div>
+                <div><code>C / Shift</code> 홀드 · <code>P</code> 일시정지</div>
+                <div class="tet-safe-note">※ ESC / 창 전환 시 자동 일시정지</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      this.gridEl = this.rootEl.querySelector('#tet-grid');
+      this.rowNumsEl = this.rootEl.querySelector('#tet-row-nums');
+      this.nextEl = this.rootEl.querySelector('#tet-next');
+      this.holdEl = this.rootEl.querySelector('#tet-hold');
+      this.overlayEl = this.rootEl.querySelector('#tet-overlay');
+      this.overlayTitleEl = this.rootEl.querySelector('#tet-overlay-title');
+      this.overlaySubEl = this.rootEl.querySelector('#tet-overlay-sub');
+      this.topStatEl = this.rootEl.querySelector('#tet-top-stat');
+      this.scoreEl = this.rootEl.querySelector('#tet-s-score');
+      this.bestEl = this.rootEl.querySelector('#tet-s-best');
+      this.linesEl = this.rootEl.querySelector('#tet-s-lines');
+      this.levelEl = this.rootEl.querySelector('#tet-s-level');
+
+      // Build static row numbers 1..20 and 200 cells once for ultra-smooth rendering
+      this.rowNumsEl.innerHTML = Array.from({ length: this.ROWS }, (_, i) => `<div class="tet-row-hd">${i + 1}</div>`).join('');
+      this.cellEls = [];
+      this.gridEl.innerHTML = '';
+      for (let r = 0; r < this.ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < this.COLS; c++) {
+          const d = document.createElement('div');
+          d.className = 'tet-cell';
+          this.gridEl.appendChild(d);
+          row.push(d);
+        }
+        this.cellEls.push(row);
+      }
+
+      this.rootEl.querySelector('#tet-wide-btn').addEventListener('click', () => this.onToggleWide());
+      this.rootEl.querySelector('#tet-start-btn').addEventListener('click', () => this.startOrResume());
+      this.rootEl.querySelector('#tet-pause-btn').addEventListener('click', () => this.togglePause());
+      this.rootEl.querySelector('#tet-reset-btn').addEventListener('click', () => this.restartAndPlay());
+      this.overlayEl.addEventListener('click', () => this.startOrResume());
+    }
+
+    initEmpty() {
+      this.stopLoop();
+      this.board = Array.from({ length: this.ROWS }, () => Array(this.COLS).fill(null));
+      this.bag = [];
+      this.score = 0;
+      this.lines = 0;
+      this.level = 1;
+      this.holdType = null;
+      this.canHold = true;
+      this.nextType = this.drawFromBag();
+      this.current = null;
+      this.state = 'ready';
+      this.showOverlay('시트 대기 중', 'Space 또는 [시작] 클릭으로 시작');
+      this.render();
+    }
+
+    drawFromBag() {
+      if (!this.bag.length) {
+        this.bag = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+        for (let i = this.bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+        }
+      }
+      return this.bag.pop();
+    }
+
+    makePiece(type) {
+      const matrix = this.SHAPES[type].map((r) => [...r]);
+      return {
+        type,
+        matrix,
+        r: type === 'I' ? -1 : 0,
+        c: Math.floor((this.COLS - matrix[0].length) / 2),
+      };
+    }
+
+    spawnPiece(forcedType) {
+      const type = forcedType || this.nextType;
+      if (!forcedType) this.nextType = this.drawFromBag();
+      this.current = this.makePiece(type);
+      this.canHold = true;
+      if (this.collides(this.current.matrix, this.current.r, this.current.c)) {
+        this.state = 'over';
+        this.stopLoop();
+        this.showOverlay('종료 (GAME OVER)', `점수: ${this.score} · Space 또는 새 게임`);
+        this.onLog(`[INFO] Tetris finished score=${this.score} lines=${this.lines}`, 'term-warn');
+      }
+    }
+
+    startOrResume() {
+      if (this.state === 'playing') return;
+      if (this.state === 'ready' || this.state === 'over') {
+        this.restartAndPlay();
+        return;
+      }
+      if (this.state === 'paused') {
+        this.state = 'playing';
+        this.hideOverlay();
+        this.startLoop();
+        this.render();
+      }
+    }
+
+    restartAndPlay() {
+      this.stopLoop();
+      this.board = Array.from({ length: this.ROWS }, () => Array(this.COLS).fill(null));
+      this.bag = [];
+      this.score = 0;
+      this.lines = 0;
+      this.level = 1;
+      this.holdType = null;
+      this.canHold = true;
+      this.nextType = this.drawFromBag();
+      this.state = 'playing';
+      this.hideOverlay();
+      this.spawnPiece();
+      this.startLoop();
+      this.render();
+    }
+
+    pause() {
+      if (this.state !== 'playing') return;
+      this.state = 'paused';
+      this.stopLoop();
+      this.showOverlay('일시정지 (PAUSED)', 'P 또는 [시작 / 재개]로 계속');
+    }
+
+    togglePause() {
+      if (this.state === 'playing') this.pause();
+      else if (this.state === 'paused') this.startOrResume();
+    }
+
+    getIntervalMs() {
+      return Math.max(95, 760 - (this.level - 1) * 65);
+    }
+
+    startLoop() {
+      this.stopLoop();
+      this.timer = setInterval(() => {
+        if (this.state === 'playing') this.stepDown();
+      }, this.getIntervalMs());
+    }
+
+    stopLoop() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+    }
+
+    collides(matrix, r, c) {
+      for (let dr = 0; dr < matrix.length; dr++) {
+        for (let dc = 0; dc < matrix[dr].length; dc++) {
+          if (!matrix[dr][dc]) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nc < 0 || nc >= this.COLS || nr >= this.ROWS) return true;
+          if (nr >= 0 && this.board[nr][nc]) return true;
+        }
+      }
+      return false;
+    }
+
+    rotateMatrix(m, cw = true) {
+      const N = m.length;
+      const out = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (cw) out[c][N - 1 - r] = m[r][c];
+          else out[N - 1 - c][r] = m[r][c];
+        }
+      }
+      return out;
+    }
+
+    rotate(cw = true) {
+      if (this.state !== 'playing' || !this.current) return;
+      const rotated = this.rotateMatrix(this.current.matrix, cw);
+      const kicks = [0, -1, 1, -2, 2];
+      for (const dx of kicks) {
+        if (!this.collides(rotated, this.current.r, this.current.c + dx)) {
+          this.current.matrix = rotated;
+          this.current.c += dx;
+          this.render();
+          return;
+        }
+      }
+    }
+
+    moveX(dx) {
+      if (this.state !== 'playing' || !this.current) return;
+      if (!this.collides(this.current.matrix, this.current.r, this.current.c + dx)) {
+        this.current.c += dx;
+        this.render();
+      }
+    }
+
+    stepDown(isSoft = false) {
+      if (this.state !== 'playing' || !this.current) return;
+      if (!this.collides(this.current.matrix, this.current.r + 1, this.current.c)) {
+        this.current.r += 1;
+        if (isSoft) this.addScore(1);
+        this.render();
+      } else {
+        this.lockPiece();
+      }
+    }
+
+    hardDrop() {
+      if (this.state !== 'playing' || !this.current) return;
+      let dropped = 0;
+      while (!this.collides(this.current.matrix, this.current.r + 1, this.current.c)) {
+        this.current.r += 1;
+        dropped++;
+      }
+      this.addScore(dropped * 2);
+      this.lockPiece();
+    }
+
+    hold() {
+      if (this.state !== 'playing' || !this.current || !this.canHold) return;
+      const curType = this.current.type;
+      if (this.holdType) {
+        const swap = this.holdType;
+        this.holdType = curType;
+        this.spawnPiece(swap);
+      } else {
+        this.holdType = curType;
+        this.spawnPiece();
+      }
+      this.canHold = false;
+      this.render();
+    }
+
+    addScore(pts) {
+      this.score += pts;
+      if (this.score > this.best) {
+        this.best = this.score;
+        try { localStorage.setItem('devws_tetris_best', String(this.best)); } catch {}
+      }
+    }
+
+    lockPiece() {
+      const { matrix, r, c, type } = this.current;
+      for (let dr = 0; dr < matrix.length; dr++) {
+        for (let dc = 0; dc < matrix[dr].length; dc++) {
+          if (!matrix[dr][dc]) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < this.ROWS && nc >= 0 && nc < this.COLS) {
+            this.board[nr][nc] = type;
+          }
+        }
+      }
+
+      let cleared = 0;
+      for (let row = this.ROWS - 1; row >= 0; row--) {
+        if (this.board[row].every((cell) => cell !== null)) {
+          this.board.splice(row, 1);
+          this.board.unshift(Array(this.COLS).fill(null));
+          cleared++;
+          row++;
+        }
+      }
+
+      if (cleared > 0) {
+        const table = [0, 100, 300, 500, 800];
+        this.addScore((table[cleared] || 800) * this.level);
+        this.lines += cleared;
+        const nextLevel = Math.floor(this.lines / 10) + 1;
+        if (nextLevel !== this.level) {
+          this.level = nextLevel;
+          this.startLoop();
+        }
+      }
+
+      this.spawnPiece();
+      this.render();
+    }
+
+    getGhostRow() {
+      if (!this.current) return 0;
+      let gr = this.current.r;
+      while (!this.collides(this.current.matrix, gr + 1, this.current.c)) {
+        gr++;
+      }
+      return gr;
+    }
+
+    showOverlay(title, sub) {
+      this.overlayTitleEl.textContent = title;
+      this.overlaySubEl.textContent = sub;
+      this.overlayEl.classList.remove('hidden');
+    }
+
+    hideOverlay() {
+      this.overlayEl.classList.add('hidden');
+    }
+
+    handleKey(e) {
+      const k = e.key.toLowerCase();
+      if (this.state === 'ready' || this.state === 'over') {
+        if (k === ' ' || k === 'enter') {
+          e.preventDefault();
+          this.startOrResume();
+        }
+        return;
+      }
+      if (k === 'p') { e.preventDefault(); this.togglePause(); return; }
+      if (this.state !== 'playing') return;
+
+      if (k === 'arrowleft' || k === 'a') { e.preventDefault(); this.moveX(-1); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); this.moveX(1); }
+      else if (k === 'arrowdown' || k === 's') { e.preventDefault(); this.stepDown(true); }
+      else if (k === 'arrowup' || k === 'x' || k === 'w') { e.preventDefault(); this.rotate(true); }
+      else if (k === 'z') { e.preventDefault(); this.rotate(false); }
+      else if (k === ' ') { e.preventDefault(); this.hardDrop(); }
+      else if (k === 'c' || e.key === 'Shift') { e.preventDefault(); this.hold(); }
+    }
+
+    renderMini(container, type) {
+      container.innerHTML = '';
+      const shape = type ? this.SHAPES[type] : null;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const d = document.createElement('div');
+          d.className = 'tet-mini-cell';
+          if (shape && r < shape.length && c < shape[0].length && shape[r][c]) {
+            d.classList.add(`blk-${type}`);
+          }
+          container.appendChild(d);
+        }
+      }
+    }
+
+    render() {
+      // Clear & paint locked board
+      for (let r = 0; r < this.ROWS; r++) {
+        for (let c = 0; c < this.COLS; c++) {
+          const el = this.cellEls[r][c];
+          const t = this.board[r][c];
+          if (t) {
+            el.className = `tet-cell blk-${t}`;
+            el.textContent = this.CELL_LABELS[t];
+          } else {
+            el.className = 'tet-cell';
+            el.textContent = '';
+          }
+        }
+      }
+
+      // Paint ghost & active piece
+      if (this.current && this.state !== 'over') {
+        const ghostR = this.getGhostRow();
+        const { matrix, r, c, type } = this.current;
+        for (let dr = 0; dr < matrix.length; dr++) {
+          for (let dc = 0; dc < matrix[dr].length; dc++) {
+            if (!matrix[dr][dc]) continue;
+            const gr = ghostR + dr;
+            const nc = c + dc;
+            if (gr >= 0 && gr < this.ROWS && nc >= 0 && nc < this.COLS && !this.board[gr][nc]) {
+              this.cellEls[gr][nc].classList.add('ghost');
+            }
+          }
+        }
+        for (let dr = 0; dr < matrix.length; dr++) {
+          for (let dc = 0; dc < matrix[dr].length; dc++) {
+            if (!matrix[dr][dc]) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < this.ROWS && nc >= 0 && nc < this.COLS) {
+              this.cellEls[nr][nc].className = `tet-cell blk-${type}`;
+              this.cellEls[nr][nc].textContent = this.CELL_LABELS[type];
+            }
+          }
+        }
+      }
+
+      this.renderMini(this.nextEl, this.nextType);
+      this.renderMini(this.holdEl, this.holdType);
+
+      this.topStatEl.textContent = `score: ${this.score} | lines: ${this.lines} | lv.${this.level} | best: ${this.best}`;
+      this.scoreEl.textContent = String(this.score);
+      this.bestEl.textContent = String(this.best);
+      this.linesEl.textContent = String(this.lines);
+      this.levelEl.textContent = String(this.level);
+    }
+  }
+
   window.StealthGames = {
     Game2048,
     GameSudoku,
     GameNonogram,
     GameBullsCows,
     GameSolitaire,
+    GameTetris,
   };
 })();

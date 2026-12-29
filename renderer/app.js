@@ -141,7 +141,8 @@
     });
 
     if (state.bossMode) {
-      // Close any open modal immediately for stealth
+      // Auto-pause live games & close any open modal immediately for stealth
+      if (extraGames.tetris) extraGames.tetris.pause();
       themeModal.classList.add('hidden');
       bmModal.classList.add('hidden');
       const tCfg = window.CamouflageThemes.THEMES[state.theme];
@@ -256,9 +257,17 @@
       rootEl: document.getElementById('subgame-solitaire'),
       onLog: (msg, cls) => logTerminal(msg, cls),
     }),
+    tetris: new window.StealthGames.GameTetris({
+      rootEl: document.getElementById('subgame-tetris'),
+      onLog: (msg, cls) => logTerminal(msg, cls),
+      onToggleWide: () => toggleSplitMode(),
+    }),
   };
 
   function switchSubGame(gameId) {
+    if (gameId !== 'tetris' && extraGames.tetris) {
+      extraGames.tetris.pause();
+    }
     state.activeGame = gameId;
     document.querySelectorAll('#game-switcher-bar .game-tab-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.game === gameId);
@@ -289,7 +298,8 @@
     btnSplitToggle.classList.toggle('active', state.splitMode && !state.bossMode);
 
     if (state.bossMode) {
-      // Close any open modal immediately for stealth
+      // Auto-pause live games & close any open modal immediately for stealth
+      if (extraGames.tetris) extraGames.tetris.pause();
       themeModal.classList.add('hidden');
       bmModal.classList.add('hidden');
       const tCfg = window.CamouflageThemes.THEMES[state.theme];
@@ -325,6 +335,9 @@
   }
 
   function switchStealthTab(mode) {
+    if (mode !== 'minesweeper' && extraGames.tetris) {
+      extraGames.tetris.pause();
+    }
     state.activeStealthTab = mode;
     if (state.bossMode) {
       state.bossMode = false;
@@ -796,6 +809,8 @@
       extraGames['2048'].handleKey(e);
     } else if (state.activeGame === 'sudoku') {
       extraGames.sudoku.handleKey(e);
+    } else if (state.activeGame === 'tetris') {
+      extraGames.tetris.handleKey(e);
     }
   });
 
@@ -819,6 +834,7 @@
   });
 
   window.stealthAPI.onForceBossMute(() => {
+    if (extraGames.tetris) extraGames.tetris.pause();
     setMute(true);
     toggleBossMode(true);
   });
@@ -834,6 +850,7 @@
   });
 
   window.stealthAPI.onWindowBlur(() => {
+    if (extraGames.tetris) extraGames.tetris.pause();
     if (state.blurGuard && !state.bossMode) {
       toggleBossMode(true);
     }

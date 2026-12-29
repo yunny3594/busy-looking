@@ -1,0 +1,35 @@
+{
+  "name": "busy-looking",
+  "version": "1.0.0",
+  "description": "Local TypeScript Development Workspace",
+  "main": "main.js",
+  "scripts": {
+    "start": "node launch.js",
+    "build:exe": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.local.devworkspace",
+    "productName": "dev-workspace",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "dev-workspace-portable.exe"
+    }
+  }
+}

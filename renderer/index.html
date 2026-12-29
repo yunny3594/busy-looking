@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>auth.service.ts - dev-workspace - Visual Studio Code</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Custom VS Code Title Bar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <div class="vscode-logo" id="app-logo" title="Visual Studio Code">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M17.5 2L7.5 11.2L3.5 8.1L2 9.2L5.7 12L2 14.8L3.5 15.9L7.5 12.8L17.5 22L22 19.8V4.2L17.5 2ZM17.5 17.5L10.5 12L17.5 6.5V17.5Z" fill="#0098ff"/>
+          </svg>
+        </div>
+        <nav class="menu-bar">
+          <span class="menu-item" id="menu-file" title="Toggle Boss Mode (ESC)">File</span>
+          <span class="menu-item" id="menu-edit" title="Toggle Split View (Ctrl+\)">Edit</span>
+          <span class="menu-item" id="menu-selection" title="Switch to Minesweeper">Selection</span>
+          <span class="menu-item" id="menu-view" title="Toggle Sidebar (Ctrl+B)">View</span>
+          <span class="menu-item" id="menu-go" title="Switch to Browser">Go</span>
+          <span class="menu-item" id="menu-run" title="Restart Minesweeper (R)">Run</span>
+          <span class="menu-item" id="menu-terminal" title="Toggle Terminal Panel">Terminal</span>
+          <span class="menu-item" id="menu-help" title="Shortcuts Help">Help</span>
+        </nav>
+      </div>
+
+      <!-- Command Center disguised as URL / Search bar -->
+      <div class="titlebar-center">
+        <div class="command-center">
+          <button class="cmd-nav-btn" id="btn-back" title="Go Back">&#8592;</button>
+          <button class="cmd-nav-btn" id="btn-forward" title="Go Forward">&#8594;</button>
+          <button class="cmd-nav-btn" id="btn-reload" title="Reload">&#8635;</button>
+          <input
+            type="text"
+            id="url-input"
+            class="cmd-input"
+            placeholder="dev-workspace — Search or enter URL..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="cmd-nav-btn cmd-filter-btn" id="btn-web-filter" title="Stealth Web Filter: Dark Dim / Stealth Text / Normal">
+            DIM
+          </button>
+        </div>
+      </div>
+
+      <div class="titlebar-right">
+        <button class="title-action-btn" id="btn-split-toggle" title="Toggle Split Editor (Ctrl+\)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M14 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM7 13H2V3h5v10zm7 0H8V3h6v10z"/>
+          </svg>
+        </button>
+        <button class="title-action-btn" id="btn-boss-top" title="Boss Mode (ESC)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 3.5C4.5 3.5 1.7 5.7 1 8c.7 2.3 3.5 4.5 7 4.5s6.3-2.2 7-4.5c-.7-2.3-3.5-4.5-7-4.5zm0 7.2A2.7 2.7 0 1 1 8 5.3a2.7 2.7 0 0 1 0 5.4z"/>
+          </svg>
+        </button>
+        <div class="win-controls">
+          <button class="win-btn" id="btn-min" title="Minimize">&#x2013;</button>
+          <button class="win-btn" id="btn-max" title="Maximize">&#x25A1;</button>
+          <button class="win-btn win-close" id="btn-close" title="Close">&#x2715;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workbench -->
+    <div class="workbench">
+      <!-- Activity Bar -->
+      <aside class="activity-bar">
+        <div class="activity-top">
+          <button class="activity-btn active" id="act-explorer" title="Explorer (Ctrl+B)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </button>
+          <button class="activity-btn" id="act-browser" title="Web Surf (docs/api.md)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+          <button class="activity-btn" id="act-minesweeper" title="Minesweeper (matrix.spec.ts)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+          <button class="activity-btn" id="act-split" title="Split View: Code + Play (Ctrl+\)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="1"/>
+              <line x1="12" y1="3" x2="12" y2="21"/>
+            </svg>
+          </button>
+        </div>
+        <div class="activity-bottom">
+          <button class="activity-btn" id="act-blur-guard" title="Auto-Boss on Focus Out: OFF">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </button>
+          <button class="activity-btn" id="act-help" title="Stealth Shortcuts & Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Explorer Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span>EXPLORER</span>
+          <span class="sidebar-dots">•••</span>
+        </div>
+
+        <div class="tree-section">
+          <div class="tree-section-title">
+            <span class="chevron">&#x25BE;</span> DEV-WORKSPACE
+          </div>
+
+          <!-- Source files (Work / Fake Code / Minesweeper) -->
+          <div class="tree-folder">
+            <span class="chevron">&#x25BE;</span> src
+          </div>
+          <div class="tree-item" data-action="fake-code" data-file="auth.service.ts">
+            <span class="file-badge ts">TS</span>
+            <span class="tree-label">auth.service.ts</span>
+          </div>
+          <div class="tree-item" data-action="fake-code" data-file="token.guard.ts">
+            <span class="file-badge ts">TS</span>
+            <span class="tree-label">token.guard.ts</span>
+          </div>
+          <div class="tree-item active" data-action="minesweeper" data-file="matrix.spec.ts">
+            <span class="file-badge spec">TS</span>
+            <span class="tree-label">matrix.spec.ts</span>
+          </div>
+
+          <!-- Docs folder = Disguised Web Bookmarks -->
+          <div class="tree-folder" style="margin-top: 6px;">
+            <span class="chevron">&#x25BE;</span> docs
+          </div>
+          <div id="bookmark-list">
+            <!-- Populated dynamically by app.js -->
+          </div>
+          <div class="tree-item tree-add-bookmark" id="btn-add-bookmark" title="Save current URL as a .md file">
+            <span class="file-badge add">+</span>
+            <span class="tree-label">new-doc.md</span>
+          </div>
+
+          <!-- Config folder = Fake files -->
+          <div class="tree-folder" style="margin-top: 6px;">
+            <span class="chevron">&#x25BE;</span> config
+          </div>
+          <div class="tree-item" data-action="fake-code" data-file="tsconfig.json">
+            <span class="file-badge json">{}</span>
+            <span class="tree-label">tsconfig.json</span>
+          </div>
+          <div class="tree-item" data-action="help" data-file="README.md">
+            <span class="file-badge md">M&#8595;</span>
+            <span class="tree-label">README.md</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Editor + Bottom Terminal Area -->
+      <div class="main-column">
+        <!-- Editor Split Container -->
+        <div class="editor-container" id="editor-container">
+          <!-- Left Pane: Camouflage Code Pane (shown in Split Mode or Boss Mode) -->
+          <section class="editor-pane code-pane" id="code-pane">
+            <div class="tab-bar" id="code-tabs">
+              <div class="tab active" data-code-file="auth.service.ts">
+                <span class="file-badge ts">TS</span>
+                <span>auth.service.ts</span>
+              </div>
+              <div class="tab" data-code-file="token.guard.ts">
+                <span class="file-badge ts">TS</span>
+                <span>token.guard.ts</span>
+              </div>
+              <div class="tab" data-code-file="tsconfig.json">
+                <span class="file-badge json">{}</span>
+                <span>tsconfig.json</span>
+              </div>
+            </div>
+            <div class="breadcrumb">
+              src &rsaquo; services &rsaquo; <span id="code-breadcrumb-file">auth.service.ts</span>
+            </div>
+            <div class="code-viewer" id="code-viewer" tabindex="0"></div>
+          </section>
+
+          <!-- Resizer Handle (visible in split mode) -->
+          <div class="split-resizer" id="split-resizer"></div>
+
+          <!-- Right / Primary Stealth Pane: Minesweeper & Web Surf -->
+          <section class="editor-pane stealth-pane" id="stealth-pane">
+            <div class="tab-bar" id="stealth-tabs">
+              <div class="tab active" data-mode="minesweeper" id="tab-minesweeper">
+                <span class="file-badge spec">TS</span>
+                <span id="ms-tab-title">matrix.spec.ts</span>
+              </div>
+              <div class="tab" data-mode="browser" id="tab-browser">
+                <span class="file-badge md">M&#8595;</span>
+                <span id="browser-tab-title">api-reference.md</span>
+              </div>
+              <div class="tab" data-mode="help" id="tab-help">
+                <span class="file-badge md">M&#8595;</span>
+                <span id="help-tab-title">README.md</span>
+              </div>
+              <div class="tab-bar-spacer"></div>
+              <div class="tab-bar-tools hidden" id="web-toolbar">
+                <button class="mini-pill" id="btn-web-mute" title="Toggle Mute (Ctrl+Shift+M)">MUTE: ON</button>
+                <button class="mini-pill" id="btn-web-zoom-out" title="Zoom Out">-</button>
+                <button class="mini-pill" id="btn-web-zoom-in" title="Zoom In">+</button>
+                <button class="mini-pill" id="btn-web-home" title="Quick Portal">home</button>
+              </div>
+            </div>
+
+            <!-- View 1: Stealth Games Hub (Minesweeper + 5 Games) -->
+            <div class="pane-view active" id="view-minesweeper">
+              <!-- Game Switcher Sub-bar -->
+              <div class="game-switcher-bar" id="game-switcher-bar">
+                <button class="game-tab-btn active" data-game="minesweeper">지뢰찾기</button>
+                <button class="game-tab-btn" data-game="2048">2048</button>
+                <button class="game-tab-btn" data-game="sudoku">스도쿠</button>
+                <button class="game-tab-btn" data-game="nonogram">네모로직</button>
+                <button class="game-tab-btn" data-game="bullscows">숫자야구</button>
+                <button class="game-tab-btn" data-game="solitaire">솔리테어</button>
+              </div>
+
+              <!-- Subgame 1: Minesweeper -->
+              <div class="subgame-view active" id="subgame-minesweeper">
+                <div class="ms-diff-bar" id="ms-diff-bar">
+                  <button class="mini-pill active" data-diff="beginner">초급 (9×9 · 10)</button>
+                  <button class="mini-pill" data-diff="intermediate">중급 (16×16 · 40)</button>
+                  <button class="mini-pill" data-diff="expert">고급 (30×16 · 99)</button>
+                  <button class="mini-pill" id="btn-ms-custom-toggle">커스텀</button>
+                  <div class="ms-custom-inputs hidden" id="ms-custom-inputs">
+                    <label>가로 <input type="number" id="ms-c-cols" min="5" max="30" value="16" /></label>
+                    <label>세로 <input type="number" id="ms-c-rows" min="5" max="24" value="12" /></label>
+                    <label>지뢰 <input type="number" id="ms-c-mines" min="1" max="200" value="30" /></label>
+                    <button class="mini-pill active" id="btn-ms-custom-apply">적용</button>
+                  </div>
+                  <div class="g-spacer"></div>
+                  <button class="mini-pill" id="btn-ms-reset" title="재시작 (R)">&#8635; 다시시작</button>
+                </div>
+                <div class="ms-code-header">
+                  <span id="ms-header-prefix"><span class="tok-kw">describe</span>(<span class="tok-str">'MatrixValidator'</span>, () =&gt; {</span>
+                  <span class="ms-meta" id="ms-meta-comment">// pending: 10 | elapsed: 000s | best: --</span>
+                </div>
+                <div class="ms-board-scroll">
+                  <div class="ms-board-wrap">
+                    <div class="ms-gutter" id="ms-gutter"></div>
+                    <div class="ms-grid" id="ms-grid"></div>
+                  </div>
+                </div>
+                <div class="ms-code-footer" id="ms-footer-prefix">
+                  }); <span class="tok-comment">// L-Click: eval | R-Click: mark(#) | Click num: chord | R: rerun</span>
+                </div>
+              </div>
+
+              <!-- Subgame 2~6 -->
+              <div class="subgame-view" id="subgame-2048"></div>
+              <div class="subgame-view" id="subgame-sudoku"></div>
+              <div class="subgame-view" id="subgame-nonogram"></div>
+              <div class="subgame-view" id="subgame-bullscows"></div>
+              <div class="subgame-view" id="subgame-solitaire"></div>
+            </div>
+
+            <!-- View 2: Stealth Web Browser -->
+            <div class="pane-view" id="view-browser">
+              <div class="browser-loading-bar" id="browser-loading-bar"></div>
+              <webview
+                id="stealth-webview"
+                src="https://m.naver.com"
+                partition="persist:stealthsurf"
+                allowpopups
+              ></webview>
+            </div>
+
+            <!-- View 3: Disguised README (Shortcuts & Stealth Guide) -->
+            <div class="pane-view" id="view-help">
+              <div class="readme-doc">
+                <h2># dev-workspace — Stealth Operations Guide</h2>
+                <p class="readme-sub">VS Code Dark+ 위장 워크스페이스 (인터넷 서핑 + 지뢰찾기)</p>
+
+                <div class="readme-grid">
+                  <div class="readme-card">
+                    <h3>긴급 위장 &amp; 스텔스 단축키</h3>
+                    <ul>
+                      <li><code>ESC</code> : <b>즉시 보스 모드 전환</b> (가짜 코드 화면 + 자동 음소거, 웹뷰 포커스 중에도 작동!)</li>
+                      <li><code>Alt + Q</code> : <b>글로벌 즉시 숨김/복원</b> (다른 창 작업 중에도 창 전체 숨김 + 음소거)</li>
+                      <li><code>Alt + W</code> : <b>글로벌 보스 화면 전환</b></li>
+                      <li><code>Ctrl + \</code> : <b>분할 화면 토글</b> (왼쪽 65% 코드 + 오른쪽 35% 웹서핑/지뢰찾기)</li>
+                      <li><code>Ctrl + [</code> / <code>Ctrl + ]</code> : <b>창 투명도 조절</b> (15% ~ 100%)</li>
+                      <li><code>Ctrl + Shift + T</code> : <b>항상 위 (Always on Top)</b> 토글</li>
+                      <li><code>Ctrl + Shift + M</code> : <b>웹뷰 음소거</b> 토글 (기본값: ON)</li>
+                      <li><code>Ctrl + B</code> : 좌측 탐색기(Explorer) 접기/펼치기</li>
+                    </ul>
+                  </div>
+
+                  <div class="readme-card">
+                    <h3>웹 서핑 스텔스 필터 (상단 검색창 우측)</h3>
+                    <ul>
+                      <li><code>DIM</code> : 밝은 웹페이지를 VS Code처럼 어둡고 저채도로 변환 (기본값)</li>
+                      <li><code>TXT</code> : 이미지·동영상을 흐리고 반투명 처리 (마우스 올릴 때만 표시)</li>
+                      <li><code>NORM</code> : 원본 웹사이트 색상 그대로 보기</li>
+                      <li>상단 중앙 검색창에 URL(예: <code>naver.com</code>, <code>youtube.com</code>) 또는 검색어를 입력하면 바로 이동합니다.</li>
+                      <li>좌측 <code>docs/</code> 폴더의 <code>+ new-doc.md</code>로 현재 페이지를 문서 파일처럼 즐겨찾기 저장할 수 있습니다.</li>
+                    </ul>
+                  </div>
+
+                  <div class="readme-card">
+                    <h3>내장 스텔스 게임 6종</h3>
+                    <ul>
+                      <li><b>지뢰찾기</b>: 초급·중급·고급 + <b>커스텀(가로·세로·지뢰 수)</b>, 우클릭 깃발, 숫자 클릭 주변 열기, <code>R</code> 재시작</li>
+                      <li><b>2048</b>: 방향키 / WASD 이동, 되돌리기, 최고 점수 저장</li>
+                      <li><b>스도쿠</b>: 쉬움·보통·어려움, 메모 모드(<code>M</code>), 힌트, 숫자키 입력</li>
+                      <li><b>네모로직</b>: 5×5 / 10×10 / 15×15, 좌클릭·드래그 채우기, 우클릭 <code>×</code> 표시</li>
+                      <li><b>숫자야구</b>: 3자리 / 4자리 터미널 콘솔 스타일 입력</li>
+                      <li><b>솔리테어</b>: 1장/3장 뽑기, 클릭 이동, 더블클릭(우클릭) 홈 자동 적재, 자동 완성</li>
+                    </ul>
+                  </div>
+
+                  <div class="readme-card">
+                    <h3>위장 테마 변경 (4종 실시간 전환)</h3>
+                    <ul>
+                      <li><code>Ctrl + Shift + K</code> 또는 우측 하단 <b>Theme</b> 클릭 : 테마 선택창 열기</li>
+                      <li><code>Ctrl + Shift + 1</code> : <b>VS Code</b> (개발자 다크 테마)</li>
+                      <li><code>Ctrl + Shift + 2</code> : <b>Excel</b> (엑셀 실적표 + 셀 지뢰찾기)</li>
+                      <li><code>Ctrl + Shift + 3</code> : <b>메모장</b> (초미니멀 Windows 메모장)</li>
+                      <li><code>Ctrl + Shift + 4</code> : <b>한글 (HWP)</b> (A4 공문서 양식)</li>
+                      <li>테마를 바꾸면 <b>작업표시줄 아이콘·창 제목·보스 화면·지뢰찾기 스타일</b>이 함께 바뀝니다.</li>
+                    </ul>
+                  </div>
+
+                  <div class="readme-card">
+                    <h3>포커스 아웃 자동 위장 (좌측 하단 방패 아이콘)</h3>
+                    <ul>
+                      <li>방패 아이콘(<code>Auto-Boss</code>)을 켜두면 다른 창을 클릭하는 순간 자동으로 보스 코드 화면으로 전환되고 음소거됩니다.</li>
+                      <li>하단 상태바의 <code>Opacity</code>, <code>MUTE</code>, <code>Top</code>, <code>UTF-8</code>(보스모드) 버튼도 클릭으로 바로 조작할 수 있습니다.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Terminal Panel (Fake Test/Build Output + Minesweeper Logs) -->
+        <section class="terminal-panel" id="terminal-panel">
+          <div class="terminal-header">
+            <div class="terminal-tabs">
+              <span class="term-tab">PROBLEMS <span class="badge" id="term-prob-count">0</span></span>
+              <span class="term-tab">OUTPUT</span>
+              <span class="term-tab active">TERMINAL</span>
+              <span class="term-tab">DEBUG CONSOLE</span>
+            </div>
+            <div class="terminal-actions">
+              <span class="term-shell">pwsh - dev-workspace</span>
+              <button class="term-close" id="btn-toggle-terminal" title="Toggle Panel">&#x2715;</button>
+            </div>
+          </div>
+          <div class="terminal-body" id="terminal-body"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VS Code Status Bar -->
+    <footer class="statusbar" id="statusbar">
+      <div class="status-left">
+        <span class="status-item" id="st-branch" title="Git Branch">&#x2387; main*</span>
+        <span class="status-item" id="st-ms-info" title="Minesweeper Status (Remaining / Elapsed)">
+          &#x2297; 10 &nbsp;&#x26A0; 000s
+        </span>
+        <span class="status-item" id="st-boss-indicator" title="Click to toggle Boss Mode (ESC)">
+          TS 5.7.2
+        </span>
+      </div>
+      <div class="status-right">
+        <span class="status-item clickable" id="st-theme" title="Switch Camouflage Theme (Ctrl+Shift+K)">Theme: VS Code</span>
+        <span class="status-item clickable" id="st-blur-guard" title="Auto-Boss on Blur (Focus Out)">Guard: OFF</span>
+        <span class="status-item clickable" id="st-mute" title="Toggle Audio Mute (Ctrl+Shift+M)">Mute: ON</span>
+        <span class="status-item clickable" id="st-opacity" title="Click to cycle Opacity (Ctrl+[ / ])">Opacity: 100%</span>
+        <span class="status-item clickable" id="st-ontop" title="Toggle Always on Top (Ctrl+Shift+T)">Top: OFF</span>
+        <span class="status-item clickable" id="st-boss-btn" title="Emergency Boss Mode (ESC)">UTF-8</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add Bookmark Modal (VS Code Quick Input style) -->
+  <div class="quick-modal hidden" id="bookmark-modal">
+    <div class="quick-modal-box">
+      <div class="quick-modal-title">Add Disguised Bookmark to docs/</div>
+      <input type="text" id="bm-name-input" class="quick-input" placeholder="Disguised filename (e.g. news-spec.md)" />
+      <input type="text" id="bm-url-input" class="quick-input" placeholder="https://..." />
+      <div class="quick-modal-actions">
+        <button class="quick-btn secondary" id="bm-cancel">Cancel</button>
+        <button class="quick-btn primary" id="bm-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Picker Modal -->
+  <div class="quick-modal hidden" id="theme-modal">
+    <div class="quick-modal-box">
+      <div class="quick-modal-title">위장 테마 선택 (작업표시줄 아이콘·화면 일괄 변경)</div>
+      <div class="theme-picker-grid">
+        <button class="theme-option-btn" data-select-theme="vscode">
+          <span class="theme-dot dot-vscode"></span>
+          <span class="theme-opt-info">
+            <strong>VS Code</strong>
+            <small>개발자 다크 IDE · Ctrl+Shift+1</small>
+          </span>
+        </button>
+        <button class="theme-option-btn" data-select-theme="excel">
+          <span class="theme-dot dot-excel"></span>
+          <span class="theme-opt-info">
+            <strong>Excel (엑셀)</strong>
+            <small>분기 실적 집계표 · Ctrl+Shift+2</small>
+          </span>
+        </button>
+        <button class="theme-option-btn" data-select-theme="notepad">
+          <span class="theme-dot dot-notepad"></span>
+          <span class="theme-opt-info">
+            <strong>Windows 메모장</strong>
+            <small>초미니멀 회의록 · Ctrl+Shift+3</small>
+          </span>
+        </button>
+        <button class="theme-option-btn" data-select-theme="hwp">
+          <span class="theme-dot dot-hwp"></span>
+          <span class="theme-opt-info">
+            <strong>한글 (HWP)</strong>
+            <small>A4 업무추진계획 공문서 · Ctrl+Shift+4</small>
+          </span>
+        </button>
+      </div>
+      <div class="theme-modal-footer">
+        <label class="theme-remember-label">
+          <input type="checkbox" id="theme-remember-chk" />
+          <span>다음부터 이 모드로 바로 시작</span>
+        </label>
+        <button class="quick-btn secondary" id="theme-cancel">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="fake-code.js"></script>
+  <script src="themes.js"></script>
+  <script src="minesweeper.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

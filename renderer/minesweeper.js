@@ -7,14 +7,16 @@
   };
 
   class StealthMinesweeper {
-    constructor({ gridEl, gutterEl, metaEl, onStatusChange, onLog }) {
+    constructor({ gridEl, gutterEl, metaEl, onStatusChange, onLog, onScoreSubmit }) {
       this.gridEl = gridEl;
       this.gutterEl = gutterEl;
       this.metaEl = metaEl;
       this.onStatusChange = onStatusChange || (() => {});
       this.onLog = onLog || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
 
       this.difficulty = 'beginner';
+      this.dailyDate = null;
       this.customConfig = { rows: 12, cols: 16, mines: 30 };
       this.flagSymbol = '#';
       this.mineSymbol = 'ERR';
@@ -45,6 +47,47 @@
       return false;
     }
 
+    resetDaily() {
+      const today = window.DailySeed ? window.DailySeed.getTodayDateStr() : new Date().toISOString().slice(0, 10);
+      this.difficulty = 'daily';
+      this.dailyDate = today;
+      this.rows = 16;
+      this.cols = 16;
+      this.totalMines = 40;
+      this.flags = 0;
+      this.revealedCount = 0;
+      this.firstClick = false;
+      this.gameOver = false;
+      this.won = false;
+      this.elapsed = 0;
+
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+
+      this.board = Array.from({ length: this.rows }, () =>
+        Array.from({ length: this.cols }, () => ({
+          mine: false,
+          open: false,
+          flagged: false,
+          adj: 0,
+        }))
+      );
+
+      // Deterministic start point & mine layout identical for every friend today!
+      const rng = window.DailySeed.createSeededRng(`minesweeper:${today}`);
+      const startR = 3 + Math.floor(rng() * (this.rows - 6));
+      const startC = 3 + Math.floor(rng() * (this.cols - 6));
+      this.placeMines(startR, startC, rng);
+
+      this.renderStructure();
+      this.revealCell(startR, startC);
+      this.startTimer();
+      this.emitStatus();
+      this.onLog(`[DAILY] 오늘의 지뢰찾기 챌린지 (${today}, 16×16·40) 시작!`, 'term-ok');
+    }
+
     resetCustom(rows, cols, mines) {
       const r = Math.max(5, Math.min(24, parseInt(rows, 10) || 12));
       const c = Math.max(5, Math.min(30, parseInt(cols, 10) || 16));
@@ -52,11 +95,17 @@
       const m = Math.max(1, Math.min(maxMines, parseInt(mines, 10) || 20));
       this.customConfig = { rows: r, cols: c, mines: m };
       this.difficulty = 'custom';
+      this.dailyDate = null;
       this.reset('custom');
       return this.customConfig;
     }
 
     reset(diff) {
+      if (diff === 'daily') {
+        this.resetDaily();
+        return;
+      }
+      this.dailyDate = null;
       if (diff === 'custom') {
         this.difficulty = 'custom';
       } else if (diff && DIFFICULTIES[diff]) {
@@ -65,7 +114,9 @@
       const cfg =
         this.difficulty === 'custom'
           ? { ...this.customConfig, label: `custom ${this.customConfig.cols}x${this.customConfig.rows}` }
-          : DIFFICULTIES[this.difficulty];
+          : this.difficulty === 'daily'
+            ? { rows: 16, cols: 16, mines: 40, label: 'daily' }
+            : DIFFICULTIES[this.difficulty];
       this.rows = cfg.rows;
       this.cols = cfg.cols;
       this.totalMines = cfg.mines;
@@ -107,7 +158,7 @@
       }, 1000);
     }
 
-    placeMines(safeR, safeC) {
+    placeMines(safeR, safeC, rngFn = Math.random) {
       const candidates = [];
       for (let r = 0; r < this.rows; r++) {
         for (let c = 0; c < this.cols; c++) {
@@ -118,7 +169,7 @@
 
       // Fisher-Yates shuffle
       for (let i = candidates.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rngFn() * (i + 1));
         [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
       }
 
@@ -377,6 +428,16 @@
           `[PASS] MatrixValidator passed in ${this.elapsed}s (best: ${bestStr})${isNewBest ? ' ★ NEW RECORD' : ''}`,
           'term-ok'
         );
+
+        if (this.difficulty !== 'custom') {
+          this.onScoreSubmit({
+            game: 'minesweeper',
+            mode: this.dailyDate ? 'daily' : this.difficulty,
+            score: this.elapsed,
+            higherIsBetter: false,
+            dailyDate: this.dailyDate,
+          });
+        }
       }
     }
 

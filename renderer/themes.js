@@ -4,7 +4,7 @@
     vscode: {
       id: 'vscode',
       label: 'VS Code',
-      shortLabel: 'Theme: VS Code',
+      shortLabel: 'TypeScript',
       windowTitleBoss: 'auth.service.ts - dev-workspace - Visual Studio Code',
       windowTitleMs: 'matrix.spec.ts - dev-workspace - Visual Studio Code',
       windowTitleWeb: 'api-reference.md - dev-workspace - Visual Studio Code',
@@ -27,7 +27,7 @@
     excel: {
       id: 'excel',
       label: 'Excel',
-      shortLabel: 'Theme: Excel',
+      shortLabel: '보기: 표준',
       windowTitleBoss: '2026_Q4_실적집계표.xlsx - Excel',
       windowTitleMs: '2026_Q4_데이터검증.xlsx - Excel',
       windowTitleWeb: '2026_Q4_참고자료.xlsx - Excel',
@@ -50,7 +50,7 @@
     notepad: {
       id: 'notepad',
       label: '메모장',
-      shortLabel: 'Theme: 메모장',
+      shortLabel: 'Windows (CRLF)',
       windowTitleBoss: '회의록_정리.txt - Windows 메모장',
       windowTitleMs: '메모_임시.txt - Windows 메모장',
       windowTitleWeb: '참고메모.txt - Windows 메모장',
@@ -73,7 +73,7 @@
     hwp: {
       id: 'hwp',
       label: '한글 (HWP)',
-      shortLabel: 'Theme: 한글',
+      shortLabel: '편집: 삽입',
       windowTitleBoss: '2026년도_업무추진계획(안).hwpx - 한글',
       windowTitleMs: '2026년도_산출내역(붙임).hwpx - 한글',
       windowTitleWeb: '2026년도_관련자료.hwpx - 한글',
@@ -96,7 +96,7 @@
     ai: {
       id: 'ai',
       label: 'AI 프롬프트',
-      shortLabel: 'Theme: AI Chat',
+      shortLabel: 'Model: 4o',
       windowTitleBoss: '2026 Q4 KPI 보고서 초안 - AI Assistant',
       windowTitleMs: '데이터 시뮬레이션 분석 - AI Assistant',
       windowTitleWeb: '웹 리서치 요약 - AI Assistant',
@@ -118,6 +118,35 @@
       logoSvg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#10a37f"/><path d="M12 6.5L13.5 10.5L17.5 12L13.5 13.5L12 17.5L10.5 13.5L6.5 12L10.5 10.5L12 6.5Z" fill="#ffffff"/></svg>`,
     },
   };
+
+  let excelSelectedPos = { r: 1, c: 2 }; // 0-indexed row, col inside xl-table tbody
+
+  function selectExcelBossCell(container, r, c) {
+    const tbody = container.querySelector('.xl-table tbody');
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll('tr');
+    if (!rows.length) return;
+    const nr = Math.max(0, Math.min(rows.length - 1, r));
+    const tds = rows[nr].querySelectorAll('td:not(.xl-row-num)');
+    if (!tds.length) return;
+    const nc = Math.max(0, Math.min(tds.length - 1, c));
+
+    tbody.querySelectorAll('td.xl-cell-selected').forEach((el) => el.classList.remove('xl-cell-selected'));
+    const target = tds[nc];
+    target.classList.add('xl-cell-selected');
+    excelSelectedPos = { r: nr, c: nc };
+
+    const refEl = document.getElementById('xl-cell-ref');
+    const fxEl = document.getElementById('excel-fx-input');
+    if (refEl && target.dataset.ref) refEl.textContent = target.dataset.ref;
+    if (fxEl && document.activeElement !== fxEl) {
+      fxEl.value = target.dataset.formula || target.textContent || '';
+    }
+  }
+
+  function moveExcelBossSelection(container, dr, dc) {
+    selectExcelBossCell(container, excelSelectedPos.r + dr, excelSelectedPos.c + dc);
+  }
 
   function renderExcelCamouflage(container) {
     const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -142,6 +171,19 @@
       ['작성일', '2026-12-16', '검토자', '김민수 팀장', '승인상태', '결재대기', 'v2.4'],
     ];
 
+    function getFormula(rIdx, cIdx, val) {
+      const rowNum = rIdx + 1;
+      if (rIdx >= 1 && rIdx <= 8 && cIdx === 3) return `=ROUND(C${rowNum}/B${rowNum}*100,1)&"%"`;
+      if (rIdx >= 1 && rIdx <= 8 && cIdx === 5) return `=TEXT((C${rowNum}-E${rowNum})/E${rowNum},"+0.0%;-0.0%")`;
+      if (rIdx === 9 && (cIdx === 1 || cIdx === 2 || cIdx === 4)) return `=SUM(${cols[cIdx]}2:${cols[cIdx]}9)`;
+      if (rIdx === 9 && cIdx === 3) return '=C10/B10';
+      if (rIdx === 9 && cIdx === 5) return '=(C10-E10)/E10';
+      if ((rIdx === 12 || rIdx === 13) && cIdx === 4) return `=SUM(B${rowNum}:D${rowNum})`;
+      if (rIdx === 14 && cIdx >= 1 && cIdx <= 5) return `=${cols[cIdx]}13-${cols[cIdx]}14`;
+      if (rIdx === 15 && cIdx >= 1 && cIdx <= 5) return `=${cols[cIdx]}15/${cols[cIdx]}13`;
+      return val;
+    }
+
     let html = `<div class="xl-sheet-wrap"><table class="xl-table"><thead><tr><th class="xl-corner"></th>`;
     cols.forEach((c) => {
       html += `<th>${c}</th>`;
@@ -155,16 +197,33 @@
       html += `<tr class="${rowCls}"><td class="xl-row-num">${idx + 1}</td>`;
       r.forEach((val, ci) => {
         const numCls = ci >= 1 && ci <= 5 && !isHeader ? 'xl-num' : '';
-        html += `<td class="${numCls}">${val}</td>`;
+        const ref = `${cols[ci]}${idx + 1}`;
+        const formula = getFormula(idx, ci, val).replace(/"/g, '&quot;');
+        html += `<td class="${numCls}" data-r="${idx}" data-c="${ci}" data-ref="${ref}" data-formula="${formula}">${val}</td>`;
       });
       html += `</tr>`;
     });
 
-    for (let extra = rows.length + 1; extra <= 26; extra++) {
-      html += `<tr><td class="xl-row-num">${extra}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+    for (let extra = rows.length; extra < 26; extra++) {
+      html += `<tr><td class="xl-row-num">${extra + 1}</td>`;
+      cols.forEach((colCh, ci) => {
+        html += `<td data-r="${extra}" data-c="${ci}" data-ref="${colCh}${extra + 1}" data-formula=""></td>`;
+      });
+      html += `</tr>`;
     }
     html += `</tbody></table></div>`;
     container.innerHTML = html;
+
+    // Live Excel cell selection on click
+    const table = container.querySelector('.xl-table');
+    if (table) {
+      table.addEventListener('click', (e) => {
+        const td = e.target.closest('td[data-ref]');
+        if (!td) return;
+        selectExcelBossCell(container, Number(td.dataset.r), Number(td.dataset.c));
+      });
+      selectExcelBossCell(container, excelSelectedPos.r, excelSelectedPos.c);
+    }
   }
 
   function renderNotepadCamouflage(container) {
@@ -312,5 +371,6 @@
     THEMES,
     ORDER: ['vscode', 'excel', 'notepad', 'hwp', 'ai'],
     renderBossDocument,
+    moveExcelBossSelection,
   };
 })();

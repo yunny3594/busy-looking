@@ -135,6 +135,8 @@
         <button class="ai-side-item" data-ai-nav="browser">웹 리서치 요약 (웹)</button>
         <button class="ai-side-item" data-ai-nav="boss">2026 Q4 KPI 보고서</button>
         <div class="ai-side-group">도구</div>
+        <button class="ai-side-item" data-ai-nav="ranking">KPI 순위표 (랭킹)</button>
+        <button class="ai-side-item" data-ai-nav="guestbook">검토 의견 (방명록)</button>
         <button class="ai-side-item" data-ai-nav="mini">하단 3줄 스텔스 바</button>
         <button class="ai-side-item" data-ai-nav="split">좌우 분할 전환</button>
         <button class="ai-side-item" data-ai-nav="help">사용안내 &amp; 단축키</button>
@@ -255,8 +257,13 @@
       <div class="main-column">
         <!-- Editor Split Container -->
         <div class="editor-container" id="editor-container">
-          <!-- Left Pane: Camouflage Code Pane (shown in Split Mode or Boss Mode) -->
+          <!-- Left Pane: Camouflage Document + Ranking + Guestbook -->
           <section class="editor-pane code-pane" id="code-pane">
+            <div class="left-pane-bar" id="left-pane-bar">
+              <button class="left-tab-btn active" data-left-view="doc">업무 문서</button>
+              <button class="left-tab-btn" data-left-view="ranking">KPI 순위표 (랭킹)</button>
+              <button class="left-tab-btn" data-left-view="guestbook">검토 의견 (방명록)</button>
+            </div>
             <div class="tab-bar" id="code-tabs">
               <div class="tab active" data-code-file="auth.service.ts">
                 <span class="file-badge ts">TS</span>
@@ -271,10 +278,12 @@
                 <span>tsconfig.json</span>
               </div>
             </div>
-            <div class="breadcrumb">
+            <div class="breadcrumb" id="code-breadcrumb-bar">
               src &rsaquo; services &rsaquo; <span id="code-breadcrumb-file">auth.service.ts</span>
             </div>
-            <div class="code-viewer" id="code-viewer" tabindex="0"></div>
+            <div class="code-viewer left-view active" id="code-viewer" tabindex="0"></div>
+            <div class="left-view" id="subgame-ranking"></div>
+            <div class="left-view" id="subgame-guestbook"></div>
           </section>
 
           <!-- Resizer Handle (visible in split mode) -->
@@ -327,6 +336,7 @@
                   <button class="mini-pill active" data-diff="beginner">초급 (9×9 · 10)</button>
                   <button class="mini-pill" data-diff="intermediate">중급 (16×16 · 40)</button>
                   <button class="mini-pill" data-diff="expert">고급 (30×16 · 99)</button>
+                  <button class="mini-pill" data-diff="daily" title="오늘 날짜 기준 친구들과 동일한 지뢰 배치로 대결">오늘의 챌린지</button>
                   <button class="mini-pill" id="btn-ms-custom-toggle">커스텀</button>
                   <div class="ms-custom-inputs hidden" id="ms-custom-inputs">
                     <label>가로 <input type="number" id="ms-c-cols" min="5" max="30" value="16" /></label>
@@ -461,6 +471,8 @@
           <button class="xl-sheet-tab active" data-xl-sheet="minesweeper">데이터검증</button>
           <button class="xl-sheet-tab" data-xl-sheet="browser">참고자료</button>
           <button class="xl-sheet-tab" data-xl-sheet="reader">검토내역</button>
+          <button class="xl-sheet-tab" data-xl-sheet="ranking">KPI순위표</button>
+          <button class="xl-sheet-tab" data-xl-sheet="guestbook">검토의견</button>
           <button class="xl-sheet-tab" data-xl-sheet="help">사용안내</button>
           <button class="xl-sheet-add" id="xl-sheet-mini" title="하단 3줄 스텔스 바 (Ctrl+Shift+R)">+</button>
         </div>
@@ -499,12 +511,13 @@
         </span>
       </div>
       <div class="status-right">
-        <span class="status-item clickable" id="st-theme" title="Switch Camouflage Theme (Ctrl+Shift+K)">Theme: VS Code</span>
-        <span class="status-item clickable" id="st-blur-guard" title="Auto-Boss on Blur (Focus Out)">Guard: OFF</span>
-        <span class="status-item clickable" id="st-mute" title="Toggle Audio Mute (Ctrl+Shift+M)">Mute: ON</span>
-        <span class="status-item clickable" id="st-opacity" title="Click to cycle Opacity (Ctrl+[ / ])">Opacity: 100%</span>
-        <span class="status-item clickable" id="st-ontop" title="Toggle Always on Top (Ctrl+Shift+T)">Top: OFF</span>
-        <span class="status-item clickable" id="st-boss-btn" title="Emergency Boss Mode (ESC)">UTF-8</span>
+        <span class="status-item clickable hidden" id="st-update" title="새 버전 다운로드">Update</span>
+        <span class="status-item clickable" id="st-theme" title="위장 테마 변경 (Ctrl+Shift+K)">TypeScript</span>
+        <span class="status-item clickable" id="st-blur-guard" title="포커스 아웃 자동 위장 (Auto-Boss)">자동저장: 끔</span>
+        <span class="status-item clickable" id="st-mute" title="웹뷰 음소거 토글 (Ctrl+Shift+M)">알림: 끔</span>
+        <span class="status-item clickable" id="st-opacity" title="창 투명도 조절 (Ctrl+[ / ])">배율: 100%</span>
+        <span class="status-item clickable" id="st-ontop" title="항상 위 토글 (Ctrl+Shift+T)">고정: 끔</span>
+        <span class="status-item clickable" id="st-boss-btn" title="긴급 보스 모드 (ESC)">UTF-8</span>
       </div>
     </footer>
   </div>
@@ -576,6 +589,19 @@
     </div>
   </div>
 
+  <!-- Admin Auth Modal -->
+  <div class="quick-modal hidden" id="admin-modal">
+    <div class="quick-modal-box" style="width: 340px;">
+      <div class="quick-modal-title">관리자 인증</div>
+      <input type="password" id="admin-pin-input" class="quick-input" placeholder="관리자 비밀번호 입력" autocomplete="off" />
+      <div id="admin-pin-err" class="admin-pin-err"></div>
+      <div class="quick-modal-actions">
+        <button class="quick-btn secondary" id="admin-pin-cancel">취소</button>
+        <button class="quick-btn primary" id="admin-pin-submit">확인</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Paste Book Text Modal -->
   <div class="quick-modal hidden" id="paste-book-modal">
     <div class="quick-modal-box" style="width: 500px;">
@@ -591,6 +617,7 @@
 
   <script src="fake-code.js"></script>
   <script src="themes.js"></script>
+  <script src="ranking.js"></script>
   <script src="minesweeper.js"></script>
   <script src="games.js"></script>
   <script src="reader.js"></script>

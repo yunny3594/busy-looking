@@ -2515,8 +2515,15 @@ body.theme-light .sdk-num-btn.done {
 .tet-mini-cell {
   width: 18px;
   height: 18px;
-  background: #1e1e1e;
   border: 1px solid #2b2b2f;
+}
+
+.tet-mini-cell:not([class*="blk-"]) {
+  background: #1e1e1e;
+}
+
+.tet-mini-cell.filled {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .tet-stat-table {
@@ -2626,8 +2633,15 @@ body.theme-hwp .tet-panel-hd {
 }
 
 body.theme-light .tet-mini-cell {
-  background: #fafafa;
   border-color: #e4e4e4;
+}
+
+body.theme-light .tet-mini-cell:not([class*="blk-"]) {
+  background: #fafafa;
+}
+
+body.theme-light .tet-mini-cell.filled {
+  border-color: rgba(0, 0, 0, 0.18);
 }
 
 body.theme-light .tet-stat-table td {
@@ -4152,4 +4166,561 @@ body.theme-notepad .tab.active {
 
 body.theme-notepad .breadcrumb {
   display: none !important;
+}
+
+/* ==================== Stealth Office Ranking Board (KPI Table) ==================== */
+.rnk-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #b5b5b5;
+}
+
+.rnk-field input, .rnk-select {
+  background: #1e1e1e;
+  border: 1px solid #3c3c3c;
+  color: #e0e0e0;
+  padding: 2px 7px;
+  height: 23px;
+  font-size: 11.5px;
+  border-radius: 2px;
+  outline: none;
+  user-select: text;
+}
+
+.rnk-field input {
+  width: 108px;
+}
+
+.rnk-body {
+  align-items: stretch;
+}
+
+.rnk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: #1e1e1e;
+  border: 1px solid #333338;
+}
+
+.rnk-table th, .rnk-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #2c2c30;
+  border-right: 1px solid #2c2c30;
+  text-align: left;
+}
+
+.rnk-table th {
+  background: #252528;
+  color: #b5b5b5;
+  font-weight: 600;
+}
+
+.rnk-rank, .rnk-tag, .rnk-date {
+  text-align: center !important;
+}
+
+.rnk-score {
+  text-align: right !important;
+  color: #9cdcfe;
+  font-weight: 600;
+}
+
+.rnk-top1 .rnk-rank {
+  color: #dcdcaa;
+  font-weight: 700;
+}
+
+.rnk-me {
+  background: rgba(16, 163, 127, 0.14);
+}
+
+.rnk-me .rnk-nick {
+  color: #4ec9b0;
+  font-weight: 700;
+}
+
+.rnk-empty {
+  text-align: center !important;
+  padding: 26px 12px !important;
+  color: #858585;
+}
+
+/* Light & Excel Theme Ranking Table (Authentic KPI Report Style) */
+body.theme-light .rnk-field { color: #444444; }
+body.theme-light .rnk-field input,
+body.theme-light .rnk-select {
+  background: #ffffff;
+  border-color: #cccccc;
+  color: #222222;
+}
+
+body.theme-light .rnk-table {
+  background: #ffffff;
+  border-color: #d4d4d4;
+  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+}
+
+body.theme-light .rnk-table th {
+  background: #e9f2ec;
+  color: #184d30;
+  border-color: #d4d4d4;
+}
+
+body.theme-hwp .rnk-table th {
+  background: #eef3f8;
+  color: #155ca6;
+}
+
+body.theme-light .rnk-table td {
+  border-color: #d4d4d4;
+  color: #222222;
+}
+
+body.theme-light .rnk-score {
+  color: #185c37;
+}
+
+body.theme-light .rnk-me {
+  background: #e2efda;
+}
+
+body.theme-light .rnk-me .rnk-nick {
+  color: #185c37;
+}
+
+body.theme-excel .rnk-field {
+  height: 24px;
+  padding: 0 6px;
+  border-right: 1px solid #d4d4d4;
+  background: #f9faf9;
+}
+
+body.theme-excel .rnk-field input,
+body.theme-excel .rnk-select {
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid #e0e0e0;
+  border-right: 1px solid #d4d4d4;
+  height: 24px;
+}
+
+body.theme-excel .rnk-table {
+  border-left: none;
+  border-top: none;
+}
+
+#st-update {
+  color: #dcdcaa;
+  font-weight: 700;
+}
+
+body.theme-light #st-update {
+  color: #fff3cd;
+}
+
+/* ==================== Stealth Guestbook (Review Comments) ==================== */
+.gb-compose-bar {
+  gap: 6px;
+}
+
+.gb-msg-input {
+  flex: 1;
+  min-width: 180px;
+  height: 24px;
+  padding: 0 8px;
+  background: #1e1e1e;
+  border: 1px solid #3c3c3c;
+  color: #e0e0e0;
+  font-size: 12px;
+  border-radius: 2px;
+  outline: none;
+  user-select: text;
+}
+
+.gb-msg-input:focus {
+  border-color: #007acc;
+}
+
+.gb-msg-cell {
+  white-space: normal !important;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+body.theme-light .gb-msg-input {
+  background: #ffffff;
+  border-color: #cccccc;
+  color: #222222;
+}
+
+body.theme-excel .gb-compose-bar {
+  gap: 0;
+}
+
+body.theme-excel .gb-msg-input {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  height: 24px;
+}
+
+/* ==================== Left Document Pane Switcher (Doc / Ranking / Guestbook) ==================== */
+.left-pane-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: #252526;
+  border-bottom: 1px solid #323234;
+  flex-shrink: 0;
+}
+
+.left-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #9e9e9e;
+  font-size: 11.5px;
+  font-family: var(--font-ui);
+  padding: 2px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.left-tab-btn:hover {
+  background: #2f2f32;
+  color: #ffffff;
+}
+
+.left-tab-btn.active {
+  background: #1e1e1e;
+  border-color: #3c3c3c;
+  color: #9cdcfe;
+  font-weight: 600;
+}
+
+.left-view {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.left-view.active {
+  display: flex;
+}
+
+#code-viewer.left-view.active {
+  display: block;
+}
+
+/* Emergency Boss Mode hides the left-pane switcher completely */
+.app-root.boss-mode .left-pane-bar,
+.app-root.mini-reader-mode .left-pane-bar {
+  display: none !important;
+}
+
+/* Light Theme Left Pane Bar */
+body.theme-light .left-pane-bar {
+  background: #f3f3f3;
+  border-bottom-color: #dadada;
+}
+
+body.theme-light .left-tab-btn {
+  color: #555555;
+}
+
+body.theme-light .left-tab-btn:hover {
+  background: #e6e6e6;
+  color: #111111;
+}
+
+body.theme-light .left-tab-btn.active {
+  background: #ffffff;
+  border-color: #cccccc;
+  color: #185c37;
+}
+
+body.theme-hwp .left-tab-btn.active {
+  color: #155ca6;
+}
+
+/* Excel Mode: Zero-gap square Excel cell tabs */
+body.theme-excel .left-pane-bar {
+  padding: 0;
+  gap: 0;
+  background: #f3f3f3;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+body.theme-excel .left-tab-btn {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 2px solid transparent;
+  height: 24px;
+  padding: 0 12px;
+  background: #f3f3f3;
+  color: #444444;
+}
+
+body.theme-excel .left-tab-btn:hover {
+  background: #e6eee9;
+  color: #185c37;
+}
+
+body.theme-excel .left-tab-btn.active {
+  background: #ffffff;
+  color: #185c37;
+  font-weight: 700;
+  border-bottom-color: #217346;
+}
+
+body.theme-ai .left-pane-bar {
+  background: #171717;
+  border-bottom-color: #2b2b2b;
+}
+
+body.theme-ai .left-tab-btn.active {
+  background: #252525;
+  border-color: #3a3a3a;
+  color: #8ee6cc;
+}
+
+/* ==================== Admin Mode Controls ==================== */
+.mini-pill.admin-on {
+  color: #f48771 !important;
+  border-color: rgba(244, 135, 113, 0.5) !important;
+  background: rgba(244, 135, 113, 0.14) !important;
+  font-weight: 700;
+}
+
+body.theme-light .mini-pill.admin-on {
+  color: #a3262e !important;
+  background: #f8d7da !important;
+  border-color: #f1aeb5 !important;
+}
+
+.admin-del-btn {
+  background: transparent;
+  border: 1px solid rgba(244, 135, 113, 0.45);
+  color: #f48771;
+  font-size: 10px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.admin-del-btn:hover {
+  background: #f48771;
+  color: #1e1e1e;
+}
+
+body.theme-light .admin-del-btn {
+  color: #a3262e;
+  border-color: #e09ea4;
+}
+
+body.theme-light .admin-del-btn:hover {
+  background: #a3262e;
+  color: #ffffff;
+}
+
+.admin-pin-err {
+  font-size: 11.5px;
+  color: #f48771;
+  min-height: 16px;
+}
+
+/* ==================== 5-Theme Native Styling for Ranking & Guestbook ==================== */
+.rnk-field input {
+  width: 124px;
+}
+
+/* 1. AI Assistant Theme (ChatGPT Markdown Table + Rounded Chat Input) */
+body.theme-ai .rnk-profile-bar,
+body.theme-ai .rnk-filter-bar,
+body.theme-ai .gb-compose-bar {
+  background: #1b1b1d;
+  border-bottom-color: #2b2b2e;
+}
+
+body.theme-ai .rnk-field input,
+body.theme-ai .rnk-select {
+  background: #2a2a2d;
+  border-color: #3d3d42;
+  border-radius: 6px;
+  color: #ececec;
+}
+
+body.theme-ai .gb-compose-bar {
+  padding: 8px 14px;
+}
+
+body.theme-ai .gb-msg-input {
+  background: #2f2f2f;
+  border: 1px solid #424242;
+  border-radius: 16px;
+  height: 30px;
+  padding: 0 14px;
+  color: #ececec;
+}
+
+body.theme-ai #gb-send-btn {
+  border-radius: 14px;
+  padding: 3px 12px;
+  height: 28px;
+  background: #10a37f;
+  border-color: #10a37f;
+  color: #ffffff;
+}
+
+body.theme-ai .rnk-body {
+  background: #212121;
+  padding: 16px 20px;
+}
+
+body.theme-ai .rnk-table {
+  background: #212121;
+  border: 1px solid #343438;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+}
+
+body.theme-ai .rnk-table th {
+  background: #2a2a2e;
+  color: #d4d4d4;
+  border-color: #36363b;
+}
+
+body.theme-ai .rnk-table td {
+  border-color: #2e2e33;
+  color: #e6e6e6;
+}
+
+body.theme-ai .rnk-score {
+  color: #8ee6cc;
+}
+
+/* 2. HWP Theme (A4 Official Paper Table on Grey Canvas) */
+body.theme-hwp .rnk-body {
+  background: #dfe3e8;
+  padding: 18px 22px;
+}
+
+body.theme-hwp .rnk-table {
+  background: #ffffff;
+  border: 1.5px solid #5c6672;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-family: 'Malgun Gothic', 'Batang', serif;
+}
+
+body.theme-hwp .rnk-table th {
+  background: #eef3f8;
+  color: #1a3a5c;
+  border: 1px solid #7c8794;
+}
+
+body.theme-hwp .rnk-table td {
+  border: 1px solid #8c96a2;
+  color: #111111;
+}
+
+body.theme-hwp .rnk-score {
+  color: #155ca6;
+}
+
+body.theme-hwp .rnk-me {
+  background: #edf4fc;
+}
+
+body.theme-hwp .rnk-me .rnk-nick {
+  color: #155ca6;
+}
+
+/* 3. Windows 11 Notepad Theme (Ultra-Minimal Monochrome Plain Text Table) */
+body.theme-notepad .rnk-profile-bar,
+body.theme-notepad .rnk-filter-bar,
+body.theme-notepad .gb-compose-bar {
+  background: #fafafa;
+  border-bottom-color: #e5e5e5;
+}
+
+body.theme-notepad .rnk-body {
+  background: #ffffff;
+  padding: 12px 16px;
+}
+
+body.theme-notepad .rnk-table {
+  border: none;
+  background: #ffffff;
+  font-family: 'Consolas', 'Malgun Gothic', monospace;
+}
+
+body.theme-notepad .rnk-table th {
+  background: #ffffff;
+  color: #555555;
+  border: none;
+  border-bottom: 1px solid #999999;
+}
+
+body.theme-notepad .rnk-table td {
+  border: none;
+  border-bottom: 1px solid #eeeeee;
+  color: #222222;
+}
+
+body.theme-notepad .rnk-score,
+body.theme-notepad .rnk-me .rnk-nick {
+  color: #111111;
+}
+
+body.theme-notepad .rnk-me {
+  background: #f4f4f4;
+}
+
+/* 4. Excel Theme Refinement (Tight 24px Rows + Full Grid Seam) */
+body.theme-excel .rnk-table th,
+body.theme-excel .rnk-table td {
+  height: 24px;
+  padding: 3px 8px;
+}
+
+body.theme-excel .rnk-table thead th {
+  background: #e9f2ec;
+  color: #184d30;
+  border-bottom: 1px solid #8eb89f;
+}
+
+/* ==================== Live Interactive Excel Boss Cell Selection ==================== */
+.xl-table td[data-ref] {
+  cursor: cell;
+  position: relative;
+}
+
+.xl-table td.xl-cell-selected {
+  box-shadow: inset 0 0 0 2px #217346;
+  background-color: rgba(33, 115, 70, 0.05) !important;
+  z-index: 2;
+}
+
+.xl-table td.xl-cell-selected::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 5px;
+  height: 5px;
+  background: #217346;
+  border: 1px solid #ffffff;
+  z-index: 3;
+}
+
+#app-logo {
+  cursor: pointer;
 }

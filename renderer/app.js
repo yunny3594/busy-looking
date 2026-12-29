@@ -58,8 +58,9 @@
     theme: 'vscode', // 'vscode' | 'excel' | 'notepad' | 'hwp'
     bossMode: false,
     splitMode: true, // Start in Split View (Left: Code, Right: Minesweeper/Browser)
-    activeStealthTab: 'minesweeper', // 'minesweeper' | 'browser' | 'help'
-    activeGame: 'minesweeper', // 'minesweeper' | '2048' | 'sudoku' | 'nonogram' | 'bullscows' | 'solitaire'
+    activeStealthTab: 'minesweeper', // 'minesweeper' | 'browser' | 'reader' | 'help'
+    activeGame: 'minesweeper', // 'minesweeper' | '2048' | 'sudoku' | 'nonogram' | 'bullscows' | 'solitaire' | 'tetris'
+    activeLeftView: 'doc', // 'doc' | 'ranking' | 'guestbook'
     activeCodeFile: 'auth.service.ts',
     webFilter: 'dim', // 'dim' | 'text' | 'normal'
     injectedCssKey: null,
@@ -125,6 +126,9 @@
   const pasteBookModal = document.getElementById('paste-book-modal');
   const pasteBookTitle = document.getElementById('paste-book-title');
   const pasteBookBody = document.getElementById('paste-book-body');
+  const adminModal = document.getElementById('admin-modal');
+  const adminPinInput = document.getElementById('admin-pin-input');
+  const adminPinErr = document.getElementById('admin-pin-err');
 
   // ==================== Terminal Logging ====================
   function logTerminal(text, cls = '') {
@@ -148,13 +152,15 @@
     });
 
     if (state.bossMode) {
-      // Auto-pause live games & close any open modal/mini-bar immediately for stealth
+      // Auto-pause live games, reset left pane to genuine work doc & close any modal/mini-bar
       if (extraGames.tetris) extraGames.tetris.pause();
       if (bookReader) bookReader.forceHideMiniBar();
       appRoot.classList.remove('mini-reader-mode');
+      switchLeftView('doc', true);
       themeModal.classList.add('hidden');
       bmModal.classList.add('hidden');
       pasteBookModal.classList.add('hidden');
+      if (adminModal) adminModal.classList.add('hidden');
       const tCfg = window.CamouflageThemes.THEMES[state.theme];
       window.stealthAPI.setTitle(state.theme === 'vscode' ? `${filename} - dev-workspace - Visual Studio Code` : tCfg.windowTitleBoss);
     }
@@ -205,8 +211,8 @@
     terminalPanel.classList.toggle('collapsed', tCfg.hideTerminalByDefault);
     sidebar.classList.toggle('collapsed', tCfg.hideSidebarByDefault);
 
-    // Hide/show code tabs (VS Code uses 3 code tabs; Excel/Notepad/HWP/AI show single doc)
-    document.getElementById('code-tabs').classList.toggle('hidden', state.theme !== 'vscode');
+    // Hide/show code tabs (VS Code uses 3 code tabs only when viewing fake code doc)
+    document.getElementById('code-tabs').classList.toggle('hidden', state.activeLeftView !== 'doc' || state.theme !== 'vscode');
 
     // In AI / Notepad modes, default to full-width single view so it looks 100% native
     if (!isInit && (state.theme === 'ai' || state.theme === 'notepad')) {
@@ -239,6 +245,21 @@
     themeModal.classList.remove('hidden');
   }
 
+  // ==================== Ranking & Score Submission Init ====================
+  const ranking = new window.StealthRanking({
+    rootEl: document.getElementById('subgame-ranking'),
+    onLog: (msg, cls) => logTerminal(msg, cls),
+  });
+
+  const guestbook = new window.StealthGuestbook({
+    rootEl: document.getElementById('subgame-guestbook'),
+    onLog: (msg, cls) => logTerminal(msg, cls),
+  });
+
+  const handleScoreSubmit = (payload) => {
+    if (ranking) ranking.submitScore(payload);
+  };
+
   // ==================== Minesweeper Init ====================
   const minesweeper = new window.StealthMinesweeper({
     gridEl: document.getElementById('ms-grid'),
@@ -249,6 +270,7 @@
       updateStatusBarMs();
     },
     onLog: (msg, cls) => logTerminal(msg, cls),
+    onScoreSubmit: handleScoreSubmit,
   });
 
   // ==================== Extra 5 Stealth Games Init ====================
@@ -256,27 +278,33 @@
     '2048': new window.StealthGames.Game2048({
       rootEl: document.getElementById('subgame-2048'),
       onLog: (msg, cls) => logTerminal(msg, cls),
+      onScoreSubmit: handleScoreSubmit,
     }),
     sudoku: new window.StealthGames.GameSudoku({
       rootEl: document.getElementById('subgame-sudoku'),
       onLog: (msg, cls) => logTerminal(msg, cls),
+      onScoreSubmit: handleScoreSubmit,
     }),
     nonogram: new window.StealthGames.GameNonogram({
       rootEl: document.getElementById('subgame-nonogram'),
       onLog: (msg, cls) => logTerminal(msg, cls),
+      onScoreSubmit: handleScoreSubmit,
     }),
     bullscows: new window.StealthGames.GameBullsCows({
       rootEl: document.getElementById('subgame-bullscows'),
       onLog: (msg, cls) => logTerminal(msg, cls),
+      onScoreSubmit: handleScoreSubmit,
     }),
     solitaire: new window.StealthGames.GameSolitaire({
       rootEl: document.getElementById('subgame-solitaire'),
       onLog: (msg, cls) => logTerminal(msg, cls),
+      onScoreSubmit: handleScoreSubmit,
     }),
     tetris: new window.StealthGames.GameTetris({
       rootEl: document.getElementById('subgame-tetris'),
       onLog: (msg, cls) => logTerminal(msg, cls),
       onToggleWide: () => toggleSplitMode(),
+      onScoreSubmit: handleScoreSubmit,
     }),
   };
 
@@ -297,6 +325,36 @@
     }
   }
 
+  function switchLeftView(viewId, silent = false) {
+    state.activeLeftView = viewId;
+    if (!silent && viewId !== 'doc') {
+      if (state.bossMode) state.bossMode = false;
+      if (!state.splitMode) {
+        state.splitMode = true;
+        applyLayout();
+      }
+    }
+
+    document.querySelectorAll('#left-pane-bar .left-tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.leftView === viewId);
+    });
+
+    const isDoc = viewId === 'doc';
+    document.getElementById('code-viewer').classList.toggle('active', isDoc);
+    document.getElementById('subgame-ranking').classList.toggle('active', viewId === 'ranking');
+    document.getElementById('subgame-guestbook').classList.toggle('active', viewId === 'guestbook');
+
+    // Show VS Code tabs/breadcrumb only when viewing fake code doc
+    document.getElementById('code-tabs').classList.toggle('hidden', !isDoc || state.theme !== 'vscode');
+    const bcBar = document.getElementById('code-breadcrumb-bar');
+    if (bcBar) bcBar.classList.toggle('hidden', !isDoc);
+
+    if (!silent) {
+      if (viewId === 'ranking' && ranking) ranking.refresh();
+      if (viewId === 'guestbook' && guestbook) guestbook.refresh();
+    }
+  }
+
   // ==================== Stealth Book Reader Init ====================
   const bookReader = new window.StealthBookReader({
     rootEl: document.getElementById('view-reader'),
@@ -306,6 +364,7 @@
       appRoot.classList.toggle('mini-reader-mode', active);
       if (active) {
         if (extraGames.tetris) extraGames.tetris.pause();
+        switchLeftView('doc', true);
         state.bossMode = false;
         applyLayout();
       } else if (focusReaderOnClose) {
@@ -331,13 +390,15 @@
     btnSplitToggle.classList.toggle('active', state.splitMode && !state.bossMode);
 
     if (state.bossMode) {
-      // Auto-pause live games & close any open modal/mini-bar immediately for stealth
+      // Auto-pause live games, reset left pane to genuine work doc & close any modal/mini-bar
       if (extraGames.tetris) extraGames.tetris.pause();
       if (bookReader) bookReader.forceHideMiniBar();
       appRoot.classList.remove('mini-reader-mode');
+      switchLeftView('doc', true);
       themeModal.classList.add('hidden');
       bmModal.classList.add('hidden');
       pasteBookModal.classList.add('hidden');
+      if (adminModal) adminModal.classList.add('hidden');
       const tCfg = window.CamouflageThemes.THEMES[state.theme];
       const bossTitle =
         state.theme === 'vscode'
@@ -486,7 +547,7 @@
     } catch {
       // webview might not be ready yet
     }
-    stMute.textContent = `Mute: ${muted ? 'ON' : 'OFF'}`;
+    stMute.textContent = `알림: ${muted ? '끔' : '켬'}`;
     btnWebMute.textContent = `MUTE: ${muted ? 'ON' : 'OFF'}`;
     btnWebMute.classList.toggle('active', muted);
   }
@@ -681,9 +742,9 @@
 
   function toggleBlurGuard() {
     state.blurGuard = !state.blurGuard;
-    stBlurGuard.textContent = `Guard: ${state.blurGuard ? 'ON' : 'OFF'}`;
+    stBlurGuard.textContent = `자동저장: ${state.blurGuard ? '켬' : '끔'}`;
     actBlurGuard.classList.toggle('guard-on', state.blurGuard);
-    actBlurGuard.title = `Auto-Boss on Focus Out: ${state.blurGuard ? 'ON' : 'OFF'}`;
+    actBlurGuard.title = `포커스 아웃 자동 위장: ${state.blurGuard ? 'ON' : 'OFF'}`;
   }
   actBlurGuard.addEventListener('click', toggleBlurGuard);
   stBlurGuard.addEventListener('click', toggleBlurGuard);
@@ -858,10 +919,16 @@
   document.getElementById('xl-btn-reload')?.addEventListener('click', () => webview.reload());
   xlBtnFilter?.addEventListener('click', cycleWebFilter);
 
+  // Left document pane switcher (Work Doc / Ranking / Guestbook)
+  document.querySelectorAll('#left-pane-bar .left-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchLeftView(btn.dataset.leftView));
+  });
+
   document.querySelectorAll('#excel-sheet-bar .xl-sheet-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.xlSheet;
       if (target === 'boss') toggleBossMode(true);
+      else if (target === 'ranking' || target === 'guestbook') switchLeftView(target);
       else switchStealthTab(target);
     });
   });
@@ -884,10 +951,38 @@
     btn.addEventListener('click', () => {
       const target = btn.dataset.aiNav;
       if (target === 'boss') toggleBossMode(true);
+      else if (target === 'ranking' || target === 'guestbook') switchLeftView(target);
       else if (target === 'mini') bookReader.toggleMiniBar();
       else if (target === 'split') toggleSplitMode();
       else switchStealthTab(target);
     });
+  });
+
+  // Admin Auth Modal
+  async function submitAdminPin() {
+    const pin = adminPinInput.value;
+    if (!pin) return;
+    adminPinErr.textContent = '확인 중...';
+    const ok = await window.StealthAdmin.login(pin);
+    if (ok) {
+      adminPinErr.textContent = '';
+      adminPinInput.value = '';
+      adminModal.classList.add('hidden');
+      logTerminal('[ADMIN] 관리자 권한이 활성화되었습니다.', 'term-warn');
+    } else {
+      adminPinErr.textContent = '비밀번호가 일치하지 않습니다.';
+      adminPinInput.select();
+    }
+  }
+  document.getElementById('admin-pin-cancel')?.addEventListener('click', () => {
+    adminModal.classList.add('hidden');
+  });
+  document.getElementById('admin-pin-submit')?.addEventListener('click', submitAdminPin);
+  adminPinInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitAdminPin();
+    }
   });
 
   // Paste Book Modal
@@ -936,16 +1031,43 @@
   document.getElementById('st-boss-btn').addEventListener('click', () => toggleBossMode());
   document.getElementById('st-boss-indicator').addEventListener('click', () => toggleBossMode());
 
-  // Local keyboard routing for active stealth game / reader (disabled in Boss Mode or text inputs)
+  // ==================== Item #6: Mouse One-Click / Middle-Click Panic Boss ====================
+  // 1) Top-left app logo click -> instant boss toggle
+  appLogo.addEventListener('click', () => toggleBossMode());
+  // 2) Clicking empty space on statusbar -> instant boss toggle
+  document.getElementById('statusbar').addEventListener('click', (e) => {
+    if (e.target.closest('.clickable')) return;
+    toggleBossMode();
+  });
+  // 3) Mouse middle button (wheel click) anywhere outside minesweeper cells -> instant boss toggle
+  window.addEventListener('auxclick', (e) => {
+    if (e.button !== 1) return;
+    if (e.target.closest('.ms-cell')) return; // preserve Minesweeper Chording!
+    e.preventDefault();
+    toggleBossMode();
+  });
+
+  // Local keyboard routing for active stealth game / reader / live Excel boss cells
   window.addEventListener('keydown', (e) => {
-    if (state.bossMode) return;
     if (
       !themeModal.classList.contains('hidden') ||
       !bmModal.classList.contains('hidden') ||
-      !pasteBookModal.classList.contains('hidden')
+      !pasteBookModal.classList.contains('hidden') ||
+      (adminModal && !adminModal.classList.contains('hidden'))
     ) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+
+    // Live Excel Boss Mode arrow-key navigation (look 100% genuinely working!)
+    if (state.bossMode) {
+      if (state.theme === 'excel' && window.CamouflageThemes.moveExcelBossSelection) {
+        if (e.key === 'ArrowUp') { e.preventDefault(); window.CamouflageThemes.moveExcelBossSelection(codeViewer, -1, 0); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); window.CamouflageThemes.moveExcelBossSelection(codeViewer, 1, 0); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); window.CamouflageThemes.moveExcelBossSelection(codeViewer, 0, -1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); window.CamouflageThemes.moveExcelBossSelection(codeViewer, 0, 1); }
+      }
+      return;
+    }
 
     if (bookReader.miniBarActive) {
       bookReader.handleKey(e, true);
@@ -1002,12 +1124,12 @@
 
   window.stealthAPI.onOpacityChanged((val) => {
     state.opacity = val;
-    stOpacity.textContent = `Opacity: ${Math.round(val * 100)}%`;
+    stOpacity.textContent = `배율: ${Math.round(val * 100)}%`;
   });
 
   window.stealthAPI.onAlwaysOnTopChanged((val) => {
     state.alwaysOnTop = val;
-    stOntop.textContent = `Top: ${val ? 'ON' : 'OFF'}`;
+    stOntop.textContent = `고정: ${val ? '켬' : '끔'}`;
   });
 
   window.stealthAPI.onWindowBlur(() => {
@@ -1040,4 +1162,27 @@
   if (!skipPicker) {
     openThemePicker();
   }
+  // ==================== Silent GitHub Release Update Check ====================
+  const APP_VERSION = '1.1.0';
+  const stUpdate = document.getElementById('st-update');
+  async function checkLatestRelease() {
+    try {
+      const res = await fetch('https://api.github.com/repos/yunny3594/busy-looking/releases/latest', {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const latestTag = (data.tag_name || '').replace(/^v/i, '');
+      if (latestTag && latestTag !== APP_VERSION) {
+        stUpdate.textContent = `Update v${latestTag}`;
+        stUpdate.classList.remove('hidden');
+        stUpdate.addEventListener('click', () => {
+          navigateTo('https://github.com/yunny3594/busy-looking/releases/latest', 'release-notes.md');
+        });
+      }
+    } catch {
+      // ignore offline / rate-limit errors silently
+    }
+  }
+  setTimeout(checkLatestRelease, 3500);
 })();

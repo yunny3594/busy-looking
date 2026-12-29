@@ -4,9 +4,10 @@
   // 1. 2048 (Matrix Aggregation Style)
   // =========================================================================
   class Game2048 {
-    constructor({ rootEl, onLog }) {
+    constructor({ rootEl, onLog, onScoreSubmit }) {
       this.rootEl = rootEl;
       this.onLog = onLog || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
       this.best = Number(localStorage.getItem('devws_2048_best') || 0);
       this.prev = null;
       this.reached2048 = false;
@@ -144,6 +145,9 @@
         this.over = true;
         this.msgEl.textContent = `종료 (최종 점수: ${this.score}) — R 또는 새 게임`;
         this.onLog(`[INFO] 2048 finished score=${this.score}`, 'term-warn');
+        if (this.score > 0) {
+          this.onScoreSubmit({ game: '2048', mode: 'normal', score: this.score, higherIsBetter: true });
+        }
       }
       this.render();
     }
@@ -200,10 +204,12 @@
   // 2. SUDOKU (9x9 Spreadsheet Style)
   // =========================================================================
   class GameSudoku {
-    constructor({ rootEl, onLog }) {
+    constructor({ rootEl, onLog, onScoreSubmit }) {
       this.rootEl = rootEl;
       this.onLog = onLog || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
       this.diff = 'easy';
+      this.dailyDate = null;
       this.memoMode = false;
       this.selected = null;
       this.elapsed = 0;
@@ -219,6 +225,7 @@
           <button class="mini-pill active" data-sdiff="easy">쉬움</button>
           <button class="mini-pill" data-sdiff="medium">보통</button>
           <button class="mini-pill" data-sdiff="hard">어려움</button>
+          <button class="mini-pill" data-sdiff="daily">오늘의 챌린지</button>
           <span class="g-stat" id="sdk-stat">000s</span>
           <div class="g-spacer"></div>
           <button class="mini-pill" id="sdk-memo">메모: OFF</button>
@@ -259,11 +266,11 @@
       });
     }
 
-    generateSolvedBoard() {
+    generateSolvedBoard(rngFn = Math.random) {
       const b = Array.from({ length: 9 }, () => Array(9).fill(0));
       const shuffle = (arr) => {
         for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(rngFn() * (i + 1));
           [arr[i], arr[j]] = [arr[j], arr[i]];
         }
         return arr;
@@ -301,8 +308,14 @@
 
     newGame(diff) {
       this.diff = diff || this.diff;
-      const holes = this.diff === 'hard' ? 54 : this.diff === 'medium' ? 45 : 35;
-      this.solution = this.generateSolvedBoard();
+      const isDaily = this.diff === 'daily';
+      this.dailyDate = isDaily && window.DailySeed ? window.DailySeed.getTodayDateStr() : null;
+      const rngFn = isDaily && window.DailySeed
+        ? window.DailySeed.createSeededRng(`sudoku:${this.dailyDate}`)
+        : Math.random;
+
+      const holes = this.diff === 'hard' ? 54 : (this.diff === 'medium' || isDaily) ? 45 : 35;
+      this.solution = this.generateSolvedBoard(rngFn);
       this.puzzle = this.solution.map((r) => [...r]);
       this.fixed = Array.from({ length: 9 }, () => Array(9).fill(true));
       this.memos = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
@@ -310,7 +323,7 @@
       const cells = [];
       for (let i = 0; i < 81; i++) cells.push(i);
       for (let i = cells.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rngFn() * (i + 1));
         [cells[i], cells[j]] = [cells[j], cells[i]];
       }
       for (let i = 0; i < holes; i++) {
@@ -422,6 +435,13 @@
       this.won = true;
       this.msgEl.textContent = `완료! (${this.elapsed}초 소요)`;
       this.onLog(`[PASS] Sudoku(${this.diff}) solved in ${this.elapsed}s`, 'term-ok');
+      this.onScoreSubmit({
+        game: 'sudoku',
+        mode: this.dailyDate ? 'daily' : this.diff,
+        score: this.elapsed,
+        higherIsBetter: false,
+        dailyDate: this.dailyDate,
+      });
     }
 
     handleKey(e) {
@@ -518,10 +538,12 @@
   // 3. NONOGRAM (네모로직 / Picross with Drag Painting)
   // =========================================================================
   class GameNonogram {
-    constructor({ rootEl, onLog }) {
+    constructor({ rootEl, onLog, onScoreSubmit }) {
       this.rootEl = rootEl;
       this.onLog = onLog || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
       this.size = 10;
+      this.startedAt = Date.now();
       this.dragState = null; // { mode: 0|1|2 }
       this.buildUI();
       this.newGame(10);
@@ -604,6 +626,7 @@
       );
       this.player = Array.from({ length: size }, () => Array(size).fill(0)); // 0 empty, 1 fill, 2 cross
       this.won = false;
+      this.startedAt = Date.now();
       this.statEl.textContent = `${size}×${size} 진행 중`;
       this.render();
     }
@@ -630,8 +653,15 @@
         if (!this.hintsEqual(cur, this.colHints[c])) return;
       }
       this.won = true;
-      this.statEl.textContent = `완료! (${this.size}×${this.size})`;
-      this.onLog(`[PASS] Nonogram ${this.size}x${this.size} solved!`, 'term-ok');
+      const elapsedSec = Math.max(1, Math.round((Date.now() - this.startedAt) / 1000));
+      this.statEl.textContent = `완료! (${this.size}×${this.size}, ${elapsedSec}초)`;
+      this.onLog(`[PASS] Nonogram ${this.size}x${this.size} solved in ${elapsedSec}s!`, 'term-ok');
+      this.onScoreSubmit({
+        game: 'nonogram',
+        mode: `${this.size}x${this.size}`,
+        score: elapsedSec,
+        higherIsBetter: false,
+      });
     }
 
     render() {
@@ -717,9 +747,10 @@
   // 4. BULLS & COWS (숫자야구 — Terminal Console Disguise)
   // =========================================================================
   class GameBullsCows {
-    constructor({ rootEl, onLog }) {
+    constructor({ rootEl, onLog, onScoreSubmit }) {
       this.rootEl = rootEl;
       this.onLog = onLog || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
       this.digits = 4;
       this.buildUI();
       this.newGame(4);
@@ -826,6 +857,12 @@
         this.finished = true;
         this.appendLog(`[#${tag}] ${val}  ==>  ${s}S 0B  ✓ PASS (${this.attempts}회 만에 정답!)`, 'bc-ok');
         this.onLog(`[PASS] SequenceValidator solved in ${this.attempts} tries`, 'term-ok');
+        this.onScoreSubmit({
+          game: 'bullscows',
+          mode: `${this.digits}digits`,
+          score: this.attempts,
+          higherIsBetter: false,
+        });
       } else {
         const res = s === 0 && b === 0 ? 'OUT' : `${s}S ${b}B`;
         this.appendLog(`[#${tag}] ${val}  ==>  ${res}`, s > 0 ? 'bc-warn' : '');
@@ -839,9 +876,10 @@
   // 5. MINIMAL SOLITAIRE (Klondike — Text/Kanban Card Disguise)
   // =========================================================================
   class GameSolitaire {
-    constructor({ rootEl, onLog }) {
+    constructor({ rootEl, onLog, onScoreSubmit }) {
       this.rootEl = rootEl;
       this.onLog = onLog || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
       this.drawCount = 1;
       this.buildUI();
       this.newGame();
@@ -1100,6 +1138,12 @@
       if (total === 52) {
         this.statEl.textContent = `완료! (총 ${this.moves}회 이동)`;
         this.onLog(`[PASS] Solitaire cleared in ${this.moves} moves!`, 'term-ok');
+        this.onScoreSubmit({
+          game: 'solitaire',
+          mode: `draw${this.drawCount}`,
+          score: this.moves,
+          higherIsBetter: false,
+        });
       }
     }
 
@@ -1235,10 +1279,13 @@
   // 6. TETRIS (Excel Conditional-Formatting Heatmap Disguise)
   // =========================================================================
   class GameTetris {
-    constructor({ rootEl, onLog, onToggleWide }) {
+    constructor({ rootEl, onLog, onToggleWide, onScoreSubmit }) {
       this.rootEl = rootEl;
       this.onLog = onLog || (() => {});
       this.onToggleWide = onToggleWide || (() => {});
+      this.onScoreSubmit = onScoreSubmit || (() => {});
+      this.dailyDate = null;
+      this.rngFn = Math.random;
 
       this.ROWS = 20;
       this.COLS = 10;
@@ -1273,6 +1320,7 @@
           <span class="g-stat" id="tet-top-stat">score: 0 | best: ${this.best}</span>
           <div class="g-spacer"></div>
           <button class="mini-pill" id="tet-wide-btn" title="엑셀 큰 창 / 분할 화면 전환 (Ctrl+\\)">큰 창 전환</button>
+          <button class="mini-pill" id="tet-daily-btn" title="모든 친구와 동일한 블록 순서로 대결">오늘의 챌린지</button>
           <button class="mini-pill active" id="tet-start-btn">시작 / 재개</button>
           <button class="mini-pill" id="tet-pause-btn">일시정지 (P)</button>
           <button class="mini-pill" id="tet-reset-btn">새 게임</button>
@@ -1361,9 +1409,11 @@
       }
 
       this.rootEl.querySelector('#tet-wide-btn').addEventListener('click', () => this.onToggleWide());
+      this.dailyBtnEl = this.rootEl.querySelector('#tet-daily-btn');
+      this.dailyBtnEl.addEventListener('click', () => this.restartAndPlay(true));
       this.rootEl.querySelector('#tet-start-btn').addEventListener('click', () => this.startOrResume());
       this.rootEl.querySelector('#tet-pause-btn').addEventListener('click', () => this.togglePause());
-      this.rootEl.querySelector('#tet-reset-btn').addEventListener('click', () => this.restartAndPlay());
+      this.rootEl.querySelector('#tet-reset-btn').addEventListener('click', () => this.restartAndPlay(false));
       this.overlayEl.addEventListener('click', () => this.startOrResume());
     }
 
@@ -1387,7 +1437,7 @@
       if (!this.bag.length) {
         this.bag = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
         for (let i = this.bag.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(this.rngFn() * (i + 1));
           [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
         }
       }
@@ -1414,6 +1464,15 @@
         this.stopLoop();
         this.showOverlay('종료 (GAME OVER)', `점수: ${this.score} · Space 또는 새 게임`);
         this.onLog(`[INFO] Tetris finished score=${this.score} lines=${this.lines}`, 'term-warn');
+        if (this.score > 0) {
+          this.onScoreSubmit({
+            game: 'tetris',
+            mode: this.dailyDate ? 'daily' : 'normal',
+            score: this.score,
+            higherIsBetter: true,
+            dailyDate: this.dailyDate,
+          });
+        }
       }
     }
 
@@ -1431,8 +1490,14 @@
       }
     }
 
-    restartAndPlay() {
+    restartAndPlay(isDaily = false) {
       this.stopLoop();
+      this.dailyDate = isDaily && window.DailySeed ? window.DailySeed.getTodayDateStr() : null;
+      this.rngFn = isDaily && window.DailySeed
+        ? window.DailySeed.createSeededRng(`tetris:${this.dailyDate}`)
+        : Math.random;
+      if (this.dailyBtnEl) this.dailyBtnEl.classList.toggle('active', !!this.dailyDate);
+
       this.board = Array.from({ length: this.ROWS }, () => Array(this.COLS).fill(null));
       this.bag = [];
       this.score = 0;
@@ -1446,6 +1511,9 @@
       this.spawnPiece();
       this.startLoop();
       this.render();
+      if (this.dailyDate) {
+        this.onLog(`[DAILY] 오늘의 테트리스 챌린지 (${this.dailyDate}) 시작!`, 'term-ok');
+      }
     }
 
     pause() {
@@ -1651,12 +1719,17 @@
     renderMini(container, type) {
       container.innerHTML = '';
       const shape = type ? this.SHAPES[type] : null;
+      const offsetR = shape && shape.length === 2 ? 1 : shape && shape.length === 3 ? 1 : 0;
+      const offsetC = shape && shape[0].length === 2 ? 1 : shape && shape[0].length === 3 ? 0 : 0;
+
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 4; c++) {
           const d = document.createElement('div');
           d.className = 'tet-mini-cell';
-          if (shape && r < shape.length && c < shape[0].length && shape[r][c]) {
-            d.classList.add(`blk-${type}`);
+          const sr = r - offsetR;
+          const sc = c - offsetC;
+          if (shape && sr >= 0 && sr < shape.length && sc >= 0 && sc < shape[0].length && shape[sr][sc]) {
+            d.classList.add(`blk-${type}`, 'filled');
           }
           container.appendChild(d);
         }

@@ -1,4 +1,5 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, nativeImage, session } = require('electron');
+const { app, BrowserWindow, dialog, globalShortcut, ipcMain, nativeImage, session } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
@@ -104,6 +105,17 @@ function createThemeIcon(theme) {
       const circle = dist >= 3.2 && dist <= 5.6;
       if (topDot || midBar || circle) return [0xff, 0xff, 0xff, 0xff];
       return [0x1c, 0x75, 0xd2, 0xff];
+    });
+  } else if (theme === 'ai') {
+    icon = buildPngFromPixelFn((x, y) => {
+      const dist = Math.hypot(x - 15.5, y - 15.5);
+      if (dist > 14.2) return [0, 0, 0, 0];
+      // Clean emerald/teal AI sparkle emblem
+      const dx = Math.abs(x - 15.5);
+      const dy = Math.abs(y - 15.5);
+      const star = (dx <= 1.8 && dy <= 8.5) || (dy <= 1.8 && dx <= 8.5) || (dx + dy <= 5.2);
+      if (star) return [0xff, 0xff, 0xff, 0xff];
+      return [0x10, 0xa3, 0x7f, 0xff];
     });
   } else {
     // VS Code default
@@ -261,6 +273,16 @@ function attachShortcutInterceptor(contents) {
         mainWindow.webContents.send('shortcut', 'theme-hwp');
         return;
       }
+      if (code === 'Digit5') {
+        event.preventDefault();
+        mainWindow.webContents.send('shortcut', 'theme-ai');
+        return;
+      }
+      if (input.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        mainWindow.webContents.send('shortcut', 'toggle-mini-reader');
+        return;
+      }
       if (input.key.toLowerCase() === 'k') {
         event.preventDefault();
         mainWindow.webContents.send('shortcut', 'open-theme-picker');
@@ -366,5 +388,347 @@ ipcMain.on('set-boss-state', (_e, state) => {
 ipcMain.on('set-theme-icon', (_e, theme) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.setIcon(createThemeIcon(theme));
+  }
+});
+
+// ==================== Pure-Node EPUB / TXT / MD Book Parser ====================
+function decodeTextBuffer(buf) {
+  // Handle UTF-8 BOM
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    return buf.slice(3).toString('utf8');
+  }
+  // Handle UTF-16 LE BOM
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
+    return buf.slice(2).toString('utf16le');
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch {
+    try {
+      return new TextDecoder('euc-kr').decode(buf);
+    } catch {
+      return buf.toString('utf8');
+    }
+  }
+}
+
+function readZipEntries(buf) {
+  const entries = new Map();
+  // Locate End of Central Directory (0x06054b50) scanning backwards
+  const minOffset = Math.max(0, buf.length - 65557);
+  let eocdOffset = -1;
+  for (let i = buf.length - 22; i >= minOffset; i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) throw new Error('Invalid EPUB/ZIP archive');
+
+  const cdCount = buf.readUInt16LE(eocdOffset + 10);
+  let offset = buf.readUInt32LE(eocdOffset + 16);
+
+  for (let i = 0; i < cdCount; i++) {
+    if (offset + 46 > buf.length || buf.readUInt32LE(offset) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(offset + 10);
+    const compSize = buf.readUInt32LE(offset + 20);
+    const nameLen = buf.readUInt16LE(offset + 28);
+    const extraLen = buf.readUInt16LE(offset + 30);
+    const commentLen = buf.readUInt16LE(offset + 32);
+    const localHeaderOffset = buf.readUInt32LE(offset + 42);
+    const name = buf.slice(offset + 46, offset + 46 + nameLen).toString('utf8');
+    offset += 46 + nameLen + extraLen + commentLen;
+
+    if (name.endsWith('/')) continue;
+    if (localHeaderOffset + 30 > buf.length || buf.readUInt32LE(localHeaderOffset) !== 0x04034b50) continue;
+    const lNameLen = buf.readUInt16LE(localHeaderOffset + 26);
+    const lExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
+    const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+    const compData = buf.slice(dataStart, dataStart + compSize);
+
+    try {
+      const content = method === 0 ? compData : method === 8 ? zlib.inflateRawSync(compData) : null;
+      if (content) entries.set(name.replace(/\\/g, '/'), content);
+    } catch {
+      // skip unreadable entry
+    }
+  }
+  return entries;
+}
+
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)));
+}
+
+function htmlToParagraphs(html) {
+  let body = html;
+  const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  if (bodyMatch) body = bodyMatch[1];
+
+  const titleMatch = html.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i) || html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const detectedTitle = titleMatch
+    ? decodeHtmlEntities(titleMatch[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+    : '';
+
+  body = body
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li|blockquote|tr|section|article)>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+
+  const paragraphs = decodeHtmlEntities(body)
+    .split(/\r?\n+/)
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line.length > 0);
+
+  return { title: detectedTitle, paragraphs };
+}
+
+function parseEpubBuffer(buf, fallbackName) {
+  const entries = readZipEntries(buf);
+  const containerBuf = entries.get('META-INF/container.xml');
+  if (!containerBuf) throw new Error('container.xml not found in EPUB');
+
+  const containerXml = containerBuf.toString('utf8');
+  const rootMatch = containerXml.match(/full-path=["']([^"']+)["']/i);
+  if (!rootMatch) throw new Error('OPF rootfile not found');
+
+  const opfPath = rootMatch[1].replace(/^\/+/, '');
+  const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+  const opfBuf = entries.get(opfPath);
+  if (!opfBuf) throw new Error('OPF file missing in EPUB');
+
+  const opfXml = opfBuf.toString('utf8');
+  const bookTitleMatch = opfXml.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/i);
+  const bookTitle = bookTitleMatch
+    ? decodeHtmlEntities(bookTitleMatch[1].replace(/<[^>]+>/g, '')).trim()
+    : fallbackName;
+
+  const manifest = new Map();
+  const itemRe = /<item\b[^>]*>/gi;
+  let m;
+  while ((m = itemRe.exec(opfXml)) !== null) {
+    const tag = m[0];
+    const idM = tag.match(/\bid=["']([^"']+)["']/i);
+    const hrefM = tag.match(/\bhref=["']([^"']+)["']/i);
+    if (idM && hrefM) {
+      let decodedHref = hrefM[1];
+      try { decodedHref = decodeURIComponent(decodedHref); } catch {}
+      manifest.set(idM[1], decodedHref);
+    }
+  }
+
+  const spineIds = [];
+  const itemrefRe = /<itemref\b[^>]*\bidref=["']([^"']+)["'][^>]*>/gi;
+  while ((m = itemrefRe.exec(opfXml)) !== null) {
+    spineIds.push(m[1]);
+  }
+
+  const chapters = [];
+  for (const id of spineIds) {
+    const relHref = manifest.get(id);
+    if (!relHref) continue;
+    const cleanRel = relHref.split('#')[0];
+    const fullPath = path.posix.normalize(opfDir + cleanRel).replace(/^\/+/, '');
+    const chBuf = entries.get(fullPath) || entries.get(cleanRel);
+    if (!chBuf) continue;
+
+    const { title, paragraphs } = htmlToParagraphs(decodeTextBuffer(chBuf));
+    if (paragraphs.length === 0) continue;
+    chapters.push({
+      title: title || `Part ${chapters.length + 1}`,
+      paragraphs,
+    });
+  }
+
+  if (!chapters.length) throw new Error('No readable text found in EPUB');
+  return { title: bookTitle || fallbackName, chapters };
+}
+
+function parsePlainTextBook(text, fallbackName) {
+  const rawLines = text
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+
+  const chapterHeadingRe = /^(제\s*\d+\s*[화장편부절권]|chapter\s+\d+|ep\.?\s*\d+|#\s+.+|\d+\.\s+.{2,35}$)/i;
+  const chapters = [];
+  let current = { title: '본문 1', paragraphs: [] };
+
+  for (const line of rawLines) {
+    if (line.length <= 55 && chapterHeadingRe.test(line) && current.paragraphs.length > 0) {
+      chapters.push(current);
+      current = { title: line.replace(/^#+\s*/, ''), paragraphs: [] };
+    } else if (line.length <= 55 && chapterHeadingRe.test(line) && current.paragraphs.length === 0 && chapters.length === 0) {
+      current.title = line.replace(/^#+\s*/, '');
+    } else {
+      current.paragraphs.push(line);
+      // Split very long flat text files every 120 paragraphs so navigation stays snappy
+      if (current.paragraphs.length >= 120) {
+        chapters.push(current);
+        current = { title: `구간 ${chapters.length + 1}`, paragraphs: [] };
+      }
+    }
+  }
+  if (current.paragraphs.length > 0) chapters.push(current);
+  if (!chapters.length) chapters.push({ title: '본문', paragraphs: ['(빈 문서입니다)'] });
+
+  return { title: fallbackName, chapters };
+}
+
+function parseBookFile(filePath) {
+  const buf = fs.readFileSync(filePath);
+  const ext = path.extname(filePath).toLowerCase();
+  const baseName = path.basename(filePath, ext);
+  if (ext === '.epub') {
+    return { book: parseEpubBuffer(buf, baseName), format: 'EPUB' };
+  }
+  const text = decodeTextBuffer(buf);
+  return { book: parsePlainTextBook(text, baseName), format: ext === '.md' ? 'MD' : 'TXT' };
+}
+
+// ==================== Persistent Bookshelf Storage (userData/books) ====================
+function getBooksDir() {
+  const dir = path.join(app.getPath('userData'), 'books');
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function getBooksIndexPath() {
+  return path.join(getBooksDir(), 'index.json');
+}
+
+function readBooksIndex() {
+  try {
+    const p = getBooksIndexPath();
+    if (!fs.existsSync(p)) return [];
+    const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeBooksIndex(list) {
+  fs.writeFileSync(getBooksIndexPath(), JSON.stringify(list, null, 2), 'utf8');
+}
+
+function countBookParagraphs(book) {
+  return (book.chapters || []).reduce((acc, ch) => acc + (ch.paragraphs ? ch.paragraphs.length : 0), 0);
+}
+
+function saveBookToShelf(book, format = 'TXT') {
+  const index = readBooksIndex();
+  const totalParagraphs = countBookParagraphs(book);
+  const existing = index.find((item) => item.title === book.title && item.totalParagraphs === totalParagraphs);
+  const id = existing ? existing.id : `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const prevPos = existing ? existing.pos || 0 : 0;
+
+  const bookFile = path.join(getBooksDir(), `${id}.json`);
+  fs.writeFileSync(bookFile, JSON.stringify(book), 'utf8');
+
+  const meta = {
+    id,
+    title: book.title,
+    format,
+    totalParagraphs,
+    pos: prevPos,
+    addedAt: Date.now(),
+  };
+
+  const nextIndex = [meta, ...index.filter((item) => item.id !== id)];
+  writeBooksIndex(nextIndex);
+  return { meta, shelf: nextIndex };
+}
+
+ipcMain.handle('open-book-dialog', async () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return null;
+  const res = await dialog.showOpenDialog(mainWindow, {
+    title: '문서 / 전자책 열기',
+    properties: ['openFile'],
+    filters: [
+      { name: '전자책 / 텍스트 (*.epub, *.txt, *.md)', extensions: ['epub', 'txt', 'md'] },
+      { name: '모든 파일', extensions: ['*'] },
+    ],
+  });
+  if (res.canceled || !res.filePaths.length) return null;
+  try {
+    const { book, format } = parseBookFile(res.filePaths[0]);
+    const { meta, shelf } = saveBookToShelf(book, format);
+    return { ok: true, book, meta, shelf };
+  } catch (err) {
+    return { ok: false, error: err.message || '파일을 읽을 수 없습니다.' };
+  }
+});
+
+ipcMain.handle('parse-book-path', async (_e, filePath) => {
+  try {
+    const { book, format } = parseBookFile(filePath);
+    const { meta, shelf } = saveBookToShelf(book, format);
+    return { ok: true, book, meta, shelf };
+  } catch (err) {
+    return { ok: false, error: err.message || '파일을 읽을 수 없습니다.' };
+  }
+});
+
+ipcMain.handle('books-list', async () => {
+  return readBooksIndex();
+});
+
+ipcMain.handle('books-load', async (_e, id) => {
+  try {
+    const index = readBooksIndex();
+    const meta = index.find((item) => item.id === id);
+    const bookFile = path.join(getBooksDir(), `${id}.json`);
+    if (!meta || !fs.existsSync(bookFile)) {
+      return { ok: false, error: '저장된 책 파일을 찾을 수 없습니다.' };
+    }
+    const book = JSON.parse(fs.readFileSync(bookFile, 'utf8'));
+    return { ok: true, book, meta };
+  } catch (err) {
+    return { ok: false, error: err.message || '책을 불러오지 못했습니다.' };
+  }
+});
+
+ipcMain.handle('books-save-text', async (_e, title, rawText) => {
+  try {
+    const book = parsePlainTextBook(rawText || '', title || '붙여넣은 문서');
+    const { meta, shelf } = saveBookToShelf(book, 'TXT');
+    return { ok: true, book, meta, shelf };
+  } catch (err) {
+    return { ok: false, error: err.message || '저장에 실패했습니다.' };
+  }
+});
+
+ipcMain.handle('books-update-progress', async (_e, id, pos) => {
+  if (!id) return false;
+  const index = readBooksIndex();
+  const target = index.find((item) => item.id === id);
+  if (!target) return false;
+  target.pos = pos;
+  writeBooksIndex(index);
+  return true;
+});
+
+ipcMain.handle('books-delete', async (_e, id) => {
+  try {
+    const index = readBooksIndex().filter((item) => item.id !== id);
+    writeBooksIndex(index);
+    const bookFile = path.join(getBooksDir(), `${id}.json`);
+    if (fs.existsSync(bookFile)) fs.unlinkSync(bookFile);
+    return { ok: true, shelf: index };
+  } catch (err) {
+    return { ok: false, error: err.message || '삭제에 실패했습니다.' };
   }
 });

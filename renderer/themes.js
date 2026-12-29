@@ -13,6 +13,7 @@
       menus: ['File', 'Edit', 'Selection', 'View', 'Go', 'Run', 'Terminal', 'Help'],
       tabMs: 'matrix.spec.ts',
       tabWeb: 'api-reference.md',
+      tabBook: 'ko-KR.json',
       tabHelp: 'README.md',
       msHeaderPrefix: `<span class="tok-kw">describe</span>(<span class="tok-str">'MatrixValidator'</span>, () =&gt; {`,
       msFooterPrefix: `}); <span class="tok-comment">// L-Click: eval | R-Click: mark(#) | Click num: chord | R: rerun</span>`,
@@ -35,6 +36,7 @@
       menus: ['파일', '홈', '삽입', '페이지 레이아웃', '수식', '데이터', '검토', '보기'],
       tabMs: '데이터검증',
       tabWeb: '참고자료',
+      tabBook: '검토내역',
       tabHelp: '사용안내',
       msHeaderPrefix: `<span class="xl-fx-badge">fx</span> <span class="xl-fx-text">=MATRIX.CHECK(B2:J10, "strict")</span>`,
       msFooterPrefix: `<span class="xl-hint">좌클릭: 셀 확인 | 우클릭: 검토표시(*) | 숫자 클릭: 주변 펼치기 | R: 초기화</span>`,
@@ -57,6 +59,7 @@
       menus: ['파일', '편집', '서식', '보기', '이동', '실행', '창', '도움말'],
       tabMs: '임시메모.txt',
       tabWeb: '참고자료.txt',
+      tabBook: '문서.txt',
       tabHelp: '안내.txt',
       msHeaderPrefix: `<span>[임시 수치 점검표]</span>`,
       msFooterPrefix: `<span>좌클릭: 열기 | 우클릭: 표시(*) | 숫자 클릭: 자동열기 | R: 다시시작</span>`,
@@ -79,6 +82,7 @@
       menus: ['파일', '편집', '보기', '입력', '서식', '쪽', '보안', '도구'],
       tabMs: '붙임1_산출표.hwpx',
       tabWeb: '참고문서.hwpx',
+      tabBook: '붙임2_본문.hwpx',
       tabHelp: '안내서.hwpx',
       msHeaderPrefix: `<strong>[붙임 1] 세부 항목 검증 내역표</strong>`,
       msFooterPrefix: `<span>※ 좌클릭: 확인 / 우클릭: 보류(※) / 숫자 클릭: 일괄확인 / R: 초기화</span>`,
@@ -88,6 +92,30 @@
       hideTerminalByDefault: true,
       hideSidebarByDefault: false,
       logoSvg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="3" fill="#ffffff" fill-opacity="0.18"/><text x="12" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="Malgun Gothic, sans-serif">ㅎ</text></svg>`,
+    },
+    ai: {
+      id: 'ai',
+      label: 'AI 프롬프트',
+      shortLabel: 'Theme: AI Chat',
+      windowTitleBoss: '2026 Q4 KPI 보고서 초안 - AI Assistant',
+      windowTitleMs: '데이터 시뮬레이션 분석 - AI Assistant',
+      windowTitleWeb: '웹 리서치 요약 - AI Assistant',
+      windowTitleBook: '기획안 문구 정리 - AI Assistant',
+      bossPlaceholder: 'AI Assistant 4o — 업무 보고서 분석 중...',
+      searchPlaceholder: 'AI에게 질문하거나 URL 입력...',
+      menus: ['새 채팅', '기록', '모델', '보기', '웹검색', '실행', '도구', '도움말'],
+      tabMs: '데이터 분석',
+      tabWeb: '웹 리서치',
+      tabBook: '새 대화',
+      tabHelp: '사용안내',
+      msHeaderPrefix: `<span class="tok-kw">Model</span>: <span class="tok-str">Data-Grid-4o</span>`,
+      msFooterPrefix: `<span class="tok-comment">// 좌클릭: 분석 | 우클릭: 마킹(#) | 숫자 클릭: 자동확장 | R: 초기화</span>`,
+      mineText: 'ERR',
+      flagText: '#',
+      defaultFilter: 'dim',
+      hideTerminalByDefault: true,
+      hideSidebarByDefault: true,
+      logoSvg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#10a37f"/><path d="M12 6.5L13.5 10.5L17.5 12L13.5 13.5L12 17.5L10.5 13.5L6.5 12L10.5 10.5L12 6.5Z" fill="#ffffff"/></svg>`,
     },
   };
 
@@ -232,6 +260,36 @@
     </div>`;
   }
 
+  function renderAiCamouflage(container) {
+    container.innerHTML = `<div class="ai-boss-wrap">
+      <div class="ai-boss-inner">
+        <div class="ai-msg-user">
+          <div class="ai-user-bubble">2026년 4분기 부서별 핵심 KPI 달성 현황과 차년도 실행 전략 초안을 임원 보고용으로 요약해줘.</div>
+        </div>
+        <div class="ai-msg-assistant">
+          <div class="ai-avatar">✦</div>
+          <div class="ai-assistant-body">
+            <h3>2026 Q4 핵심 성과 요약 및 2027 실행 전략(초안)</h3>
+            <p>당해 연도 4분기 주요 지표 집계 결과, 전사 목표 대비 <b>101.5%</b>의 안정적인 달성률을 기록했습니다. 핵심 요약과 차년도 우선 과제는 다음과 같습니다.</p>
+            <h4>1. 주요 성과 하이라이트</h4>
+            <ul>
+              <li><b>매출 및 수익성</b>: 영업1본부 및 마케팅 캠페인 호조로 4분기 매출 6,039백만원(전년 동기 대비 +8.9%), 영업이익률 28.0% 달성.</li>
+              <li><b>프로세스 효율화</b>: 내부 데이터 정산 및 보고 자동화 도입으로 월말 마감 리드타임 약 22% 단축.</li>
+              <li><b>품질 및 SLA</b>: 고객지원센터 평균 응답률 99.4% 유지, 협력사 정기 보안 점검 무결점 통과.</li>
+            </ul>
+            <h4>2. 2027년 1분기 핵심 실행 과제</h4>
+            <ul>
+              <li><b>수요 예측 고도화</b>: 분기별 변동성 완화를 위한 데이터 기반 리소스 배분 모델 시범 적용 (1월 착수).</li>
+              <li><b>협업 표준화</b>: 부서 간 산출물 템플릿 통합 및 주간 이슈 트래킹 대시보드 고도화.</li>
+              <li><b>비용 최적화</b>: 인프라 운영비 및 외주 계약 조건 재검토를 통한 고정비 5% 절감 목표.</li>
+            </ul>
+            <p class="ai-boss-foot">필요하시면 위 항목을 바탕으로 PPT 슬라이드 구성안이나 세부 예산표 초안도 이어서 작성해 드리겠습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function renderBossDocument(themeId, containerEl, codeFile, breadcrumbEl) {
     if (themeId === 'excel') {
       renderExcelCamouflage(containerEl);
@@ -242,6 +300,9 @@
     } else if (themeId === 'hwp') {
       renderHwpCamouflage(containerEl);
       if (breadcrumbEl) breadcrumbEl.textContent = '1쪽 / 2쪽 · 본문 (함초롬바탕 10pt)';
+    } else if (themeId === 'ai') {
+      renderAiCamouflage(containerEl);
+      if (breadcrumbEl) breadcrumbEl.textContent = 'AI Assistant 4o › 2026 Q4 KPI 보고서 초안';
     } else {
       window.FakeCode.renderFakeFile(codeFile, containerEl, breadcrumbEl);
     }
@@ -249,7 +310,7 @@
 
   window.CamouflageThemes = {
     THEMES,
-    ORDER: ['vscode', 'excel', 'notepad', 'hwp'],
+    ORDER: ['vscode', 'excel', 'notepad', 'hwp', 'ai'],
     renderBossDocument,
   };
 })();

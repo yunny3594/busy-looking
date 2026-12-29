@@ -28,9 +28,10 @@
         </nav>
       </div>
 
-      <!-- Command Center disguised as URL / Search bar -->
+      <!-- Command Center (VS Code / Browser) + Native Title Text (Excel / HWP / Notepad / AI) -->
       <div class="titlebar-center">
-        <div class="command-center">
+        <div class="native-title-text" id="native-title-text">2026_Q4_실적집계표.xlsx - Excel</div>
+        <div class="command-center" id="command-center">
           <button class="cmd-nav-btn" id="btn-back" title="Go Back">&#8592;</button>
           <button class="cmd-nav-btn" id="btn-forward" title="Go Forward">&#8594;</button>
           <button class="cmd-nav-btn" id="btn-reload" title="Reload">&#8635;</button>
@@ -67,8 +68,82 @@
       </div>
     </header>
 
+    <!-- Excel Native Ribbon + Formula Bar (visible only in theme-excel) -->
+    <div class="excel-native-bars" id="excel-native-bars">
+      <div class="xl-ribbon-strip">
+        <span class="xl-rib-tab">파일</span>
+        <span class="xl-rib-tab active">홈</span>
+        <span class="xl-rib-tab">삽입</span>
+        <span class="xl-rib-tab">페이지 레이아웃</span>
+        <span class="xl-rib-tab">수식</span>
+        <span class="xl-rib-tab">데이터</span>
+        <span class="xl-rib-tab">검토</span>
+        <span class="xl-rib-tab">보기</span>
+        <span class="xl-rib-meta">맑은 고딕 &nbsp;|&nbsp; 10 &nbsp;|&nbsp; <b>가</b> <i>가</i> <u>가</u> &nbsp;|&nbsp; 일반</span>
+      </div>
+      <div class="xl-formula-strip">
+        <span class="xl-cell-ref" id="xl-cell-ref">B4</span>
+        <span class="xl-fx-icon" title="수식 또는 URL/검색어 입력">fx</span>
+        <input
+          type="text"
+          id="excel-fx-input"
+          class="xl-fx-input"
+          placeholder="=SUM(C4:C11)/C12  (URL 또는 검색어 입력 후 Enter)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="xl-fx-btn" id="xl-btn-back" title="뒤로">←</button>
+        <button class="xl-fx-btn" id="xl-btn-fwd" title="앞으로">→</button>
+        <button class="xl-fx-btn" id="xl-btn-reload" title="새로고침">↻</button>
+        <button class="xl-fx-btn" id="xl-btn-filter" title="웹 스텔스 필터 전환">TXT</button>
+      </div>
+    </div>
+
+    <!-- HWP Native Format Toolbar + Ruler (visible only in theme-hwp) -->
+    <div class="hwp-native-bars" id="hwp-native-bars">
+      <div class="hwp-format-strip">
+        <span class="hwp-fmt-box">함초롬바탕 ▾</span>
+        <span class="hwp-fmt-box">10.0 pt ▾</span>
+        <span class="hwp-fmt-sep"></span>
+        <span class="hwp-fmt-ico"><b>가</b></span>
+        <span class="hwp-fmt-ico"><i>가</i></span>
+        <span class="hwp-fmt-ico"><u>가</u></span>
+        <span class="hwp-fmt-sep"></span>
+        <span class="hwp-fmt-ico">≡</span>
+        <span class="hwp-fmt-ico">≣</span>
+        <div class="g-spacer"></div>
+        <button class="hwp-nav-pill" data-hwp-nav="boss">본문(보스)</button>
+        <button class="hwp-nav-pill active" data-hwp-nav="minesweeper">붙임1(게임)</button>
+        <button class="hwp-nav-pill" data-hwp-nav="browser">참고자료(웹)</button>
+        <button class="hwp-nav-pill" data-hwp-nav="reader">붙임2(책)</button>
+        <button class="hwp-nav-pill" data-hwp-nav="mini">3줄 바</button>
+      </div>
+      <div class="hwp-ruler-strip">
+        <span>| 1 · · 2 · · 3 · · 4 · · 5 · · 6 · · 7 · · 8 · · 9 · · 10 · · 11 · · 12 · · 13 · · 14 · · 15 · · 16 |</span>
+        <span>A4 (210×297mm) · 100%</span>
+      </div>
+    </div>
+
     <!-- Main Workbench -->
     <div class="workbench">
+      <!-- AI Assistant Native Chat History Sidebar (visible only in theme-ai) -->
+      <aside class="ai-native-sidebar" id="ai-native-sidebar">
+        <button class="ai-new-chat-btn" id="ai-nav-new">+ 새 채팅 (책 읽기)</button>
+        <div class="ai-side-group">오늘</div>
+        <button class="ai-side-item" data-ai-nav="reader">기획안 문구 정리 (책)</button>
+        <button class="ai-side-item active" data-ai-nav="minesweeper">데이터 시뮬레이션 (게임)</button>
+        <button class="ai-side-item" data-ai-nav="browser">웹 리서치 요약 (웹)</button>
+        <button class="ai-side-item" data-ai-nav="boss">2026 Q4 KPI 보고서</button>
+        <div class="ai-side-group">도구</div>
+        <button class="ai-side-item" data-ai-nav="mini">하단 3줄 스텔스 바</button>
+        <button class="ai-side-item" data-ai-nav="split">좌우 분할 전환</button>
+        <button class="ai-side-item" data-ai-nav="help">사용안내 &amp; 단축키</button>
+        <div class="ai-side-footer">
+          <span class="ai-side-credit">yunny · AI 4o</span>
+          <button class="ai-side-theme-btn" id="ai-side-theme-btn" title="테마 변경 (Ctrl+Shift+K)">테마</button>
+        </div>
+      </aside>
+
       <!-- Activity Bar -->
       <aside class="activity-bar">
         <div class="activity-top">
@@ -84,12 +159,18 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
           </button>
-          <button class="activity-btn" id="act-minesweeper" title="Minesweeper (matrix.spec.ts)">
+          <button class="activity-btn" id="act-minesweeper" title="Games (matrix.spec.ts)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
               <rect x="3" y="3" width="7" height="7"/>
               <rect x="14" y="3" width="7" height="7"/>
               <rect x="3" y="14" width="7" height="7"/>
               <rect x="14" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+          <button class="activity-btn" id="act-reader" title="Book Reader (AI Chat / 3-Line Bar)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
             </svg>
           </button>
           <button class="activity-btn" id="act-split" title="Split View: Code + Play (Ctrl+\)">
@@ -210,6 +291,10 @@
                 <span class="file-badge md">M&#8595;</span>
                 <span id="browser-tab-title">api-reference.md</span>
               </div>
+              <div class="tab" data-mode="reader" id="tab-reader">
+                <span class="file-badge json">{}</span>
+                <span id="reader-tab-title">ko-KR.json</span>
+              </div>
               <div class="tab" data-mode="help" id="tab-help">
                 <span class="file-badge md">M&#8595;</span>
                 <span id="help-tab-title">README.md</span>
@@ -287,6 +372,9 @@
               ></webview>
             </div>
 
+            <!-- View 2.5: Stealth Book Reader (AI Prompt + 3-Line Bar) -->
+            <div class="pane-view" id="view-reader"></div>
+
             <!-- View 3: Disguised README (Shortcuts & Stealth Guide) -->
             <div class="pane-view" id="view-help">
               <div class="readme-doc">
@@ -333,14 +421,23 @@
                   </div>
 
                   <div class="readme-card">
-                    <h3>위장 테마 변경 (4종 실시간 전환)</h3>
+                    <h3>위장 테마 변경 (5종 실시간 전환)</h3>
                     <ul>
                       <li><code>Ctrl + Shift + K</code> 또는 우측 하단 <b>Theme</b> 클릭 : 테마 선택창 열기</li>
-                      <li><code>Ctrl + Shift + 1</code> : <b>VS Code</b> (개발자 다크 테마)</li>
-                      <li><code>Ctrl + Shift + 2</code> : <b>Excel</b> (엑셀 실적표 + 셀 지뢰찾기)</li>
+                      <li><code>Ctrl + Shift + 1</code> : <b>VS Code</b> (개발자 다크 IDE)</li>
+                      <li><code>Ctrl + Shift + 2</code> : <b>Excel</b> (엑셀 풀 시트 + 셀 버튼)</li>
                       <li><code>Ctrl + Shift + 3</code> : <b>메모장</b> (초미니멀 Windows 메모장)</li>
                       <li><code>Ctrl + Shift + 4</code> : <b>한글 (HWP)</b> (A4 공문서 양식)</li>
-                      <li>테마를 바꾸면 <b>작업표시줄 아이콘·창 제목·보스 화면·지뢰찾기 스타일</b>이 함께 바뀝니다.</li>
+                      <li><code>Ctrl + Shift + 5</code> : <b>AI 프롬프트</b> (AI 대화창 · 책 읽기 최적!)</li>
+                    </ul>
+                  </div>
+
+                  <div class="readme-card">
+                    <h3>스텔스 북 리더 &amp; 하단 3줄 바</h3>
+                    <ul>
+                      <li><b>지원 형식</b>: <code>.epub</code>, <code>.txt</code> (UTF-8/EUC-KR 자동 감지), <code>.md</code>, 드래그 앤 드롭, 텍스트 붙여넣기</li>
+                      <li><b>AI 프롬프트 읽기</b>: 가짜 업무 질문 아래 AI 답변처럼 책 본문 표시 (<code>Space</code> / <code>계속 생성</code>으로 다음 페이지)</li>
+                      <li><b>하단 3줄 스텔스 바</b> (<code>Ctrl + Shift + R</code>): 위쪽 90%는 가짜 업무 화면, 맨 아래 3줄만 책 본문 출력 (+ <b>Hover 숨김</b>: 마우스 치우면 0.01초 만에 정상 로그로 위장)</li>
                     </ul>
                   </div>
 
@@ -356,6 +453,20 @@
             </div>
           </section>
         </div>
+
+        <!-- Excel Native Bottom Sheet Tab Bar (visible only in theme-excel) -->
+        <div class="excel-sheet-bar" id="excel-sheet-bar">
+          <div class="xl-sheet-arrows">◀ &nbsp;▶</div>
+          <button class="xl-sheet-tab" data-xl-sheet="boss">실적요약</button>
+          <button class="xl-sheet-tab active" data-xl-sheet="minesweeper">데이터검증</button>
+          <button class="xl-sheet-tab" data-xl-sheet="browser">참고자료</button>
+          <button class="xl-sheet-tab" data-xl-sheet="reader">검토내역</button>
+          <button class="xl-sheet-tab" data-xl-sheet="help">사용안내</button>
+          <button class="xl-sheet-add" id="xl-sheet-mini" title="하단 3줄 스텔스 바 (Ctrl+Shift+R)">+</button>
+        </div>
+
+        <!-- Bottom 2-3 Line Stealth Book Reader Bar -->
+        <section class="stealth-mini-bar hidden" id="stealth-mini-bar"></section>
 
         <!-- Bottom Terminal Panel (Fake Test/Build Output + Minesweeper Logs) -->
         <section class="terminal-panel" id="terminal-panel">
@@ -447,6 +558,13 @@
             <small>A4 업무추진계획 공문서 · Ctrl+Shift+4</small>
           </span>
         </button>
+        <button class="theme-option-btn" data-select-theme="ai" style="grid-column: 1 / -1;">
+          <span class="theme-dot dot-ai"></span>
+          <span class="theme-opt-info">
+            <strong>AI 프롬프트 (AI Assistant)</strong>
+            <small>AI 대화창 위장 · 책·줄글 읽기에 최적 · Ctrl+Shift+5</small>
+          </span>
+        </button>
       </div>
       <div class="theme-modal-footer">
         <label class="theme-remember-label">
@@ -458,10 +576,24 @@
     </div>
   </div>
 
+  <!-- Paste Book Text Modal -->
+  <div class="quick-modal hidden" id="paste-book-modal">
+    <div class="quick-modal-box" style="width: 500px;">
+      <div class="quick-modal-title">읽을 텍스트 붙여넣기</div>
+      <input type="text" id="paste-book-title" class="quick-input" placeholder="제목 (예: 읽을 책 / 칼럼)" />
+      <textarea id="paste-book-body" class="quick-input" rows="8" placeholder="여기에 읽을 본문을 붙여넣으세요..." style="resize: vertical; font-family: inherit;"></textarea>
+      <div class="quick-modal-actions">
+        <button class="quick-btn secondary" id="paste-book-cancel">취소</button>
+        <button class="quick-btn primary" id="paste-book-save">불러오기</button>
+      </div>
+    </div>
+  </div>
+
   <script src="fake-code.js"></script>
   <script src="themes.js"></script>
   <script src="minesweeper.js"></script>
   <script src="games.js"></script>
+  <script src="reader.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

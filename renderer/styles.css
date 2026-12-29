@@ -3045,3 +3045,1111 @@ body.theme-excel .sol-pile,
 body.theme-excel .sol-card {
   border-radius: 0;
 }
+
+/* ==================== Theme 5: AI Prompt (ChatGPT / Gemini Style) ==================== */
+.dot-ai {
+  background: #10a37f;
+}
+
+body.theme-ai {
+  background: #212121;
+  color: #ececec;
+}
+
+body.theme-ai .titlebar {
+  background: #171717;
+  border-bottom-color: #2b2b2b;
+}
+
+body.theme-ai .activity-bar {
+  background: #171717;
+  border-right: 1px solid #2a2a2a;
+}
+
+body.theme-ai .activity-btn.active {
+  border-left-color: #10a37f;
+}
+
+body.theme-ai .sidebar {
+  background: #171717;
+  border-right-color: #2a2a2a;
+}
+
+body.theme-ai .editor-pane,
+body.theme-ai .code-viewer,
+body.theme-ai .breadcrumb {
+  background: #212121;
+  color: #ececec;
+}
+
+body.theme-ai .breadcrumb {
+  border-bottom-color: #2d2d2d;
+}
+
+body.theme-ai .tab-bar {
+  background: #171717;
+  border-bottom-color: #2b2b2b;
+}
+
+body.theme-ai .tab {
+  background: #1d1d1d;
+  color: #9e9e9e;
+  border-right-color: #262626;
+}
+
+body.theme-ai .tab.active {
+  background: #212121;
+  color: #ffffff;
+  border-top-color: #10a37f;
+}
+
+body.theme-ai .statusbar {
+  background: #171717;
+  color: #b4b4b4;
+  border-top: 1px solid #2b2b2b;
+}
+
+body.theme-ai .mini-pill.active {
+  border-color: #10a37f;
+  background: #193830;
+  color: #8ee6cc;
+}
+
+/* AI Boss Screen & Shared AI Conversation Layout */
+.ai-boss-wrap {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: #212121;
+  color: #ececec;
+}
+
+.ai-boss-inner, .rdr-chat-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ai-msg-user {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ai-user-bubble {
+  max-width: 82%;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #2f2f2f;
+  color: #ececec;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ai-msg-assistant {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ai-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #10a37f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ai-assistant-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #e6e6e6;
+  user-select: text;
+}
+
+.ai-assistant-body h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.ai-assistant-body h4 {
+  font-size: 13.5px;
+  margin: 12px 0 6px;
+  color: #d4d4d4;
+}
+
+.ai-assistant-body ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ai-boss-foot {
+  margin-top: 14px;
+  color: #9e9e9e;
+  font-size: 12.5px;
+}
+
+/* ==================== Stealth Book Reader View ==================== */
+.rdr-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.rdr-toc {
+  width: 210px;
+  background: #1b1b1d;
+  border-right: 1px solid #303034;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.rdr-toc-hd {
+  padding: 8px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #aaaaaa;
+  border-bottom: 1px solid #2e2e32;
+}
+
+.rdr-toc-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.rdr-toc-item {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: #bbbbbb;
+  text-align: left;
+  padding: 7px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdr-toc-item:hover {
+  background: #2a2a2e;
+  color: #ffffff;
+}
+
+.rdr-toc-item.active {
+  background: #1d352e;
+  color: #8ee6cc;
+  font-weight: 600;
+}
+
+.rdr-chat-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #212121;
+}
+
+.rdr-chat-col.drag-over {
+  outline: 2px dashed #10a37f;
+  outline-offset: -4px;
+}
+
+.rdr-chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+
+.rdr-fake-prompt {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.rdr-fake-prompt:hover {
+  background: #3a3a3a;
+}
+
+.rdr-chapter-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #9cdcfe;
+  margin-bottom: 8px;
+}
+
+.rdr-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.82;
+}
+
+.rdr-para {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.rdr-page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #2f2f32;
+}
+
+.rdr-page-hint {
+  font-size: 11px;
+  color: #858585;
+  margin-left: auto;
+}
+
+.rdr-prompt-footer {
+  padding: 10px 22px 14px;
+  border-top: 1px solid #2b2b2e;
+  background: #1d1d1f;
+  flex-shrink: 0;
+}
+
+.rdr-prompt-box {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #2f2f2f;
+  border: 1px solid #424242;
+  border-radius: 18px;
+  padding: 5px 8px 5px 14px;
+}
+
+.rdr-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ececec;
+  font-size: 12.5px;
+  user-select: text;
+}
+
+.rdr-search-input::placeholder {
+  color: #8e8e8e;
+}
+
+.rdr-send-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: none;
+  background: #ececec;
+  color: #171717;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rdr-send-btn:hover {
+  background: #ffffff;
+}
+
+/* Light themes compatibility for Book Reader */
+body.theme-light .rdr-chat-col {
+  background: #ffffff;
+}
+
+body.theme-light .rdr-toc {
+  background: #f5f5f5;
+  border-right-color: #d8d8d8;
+}
+
+body.theme-light .rdr-toc-hd {
+  color: #444444;
+  border-bottom-color: #d8d8d8;
+}
+
+body.theme-light .rdr-toc-item {
+  color: #333333;
+  border-bottom-color: #e8e8e8;
+}
+
+body.theme-light .rdr-toc-item:hover {
+  background: #e9e9e9;
+  color: #111111;
+}
+
+body.theme-light .rdr-toc-item.active {
+  background: #e2efda;
+  color: #185c37;
+}
+
+body.theme-light .ai-user-bubble {
+  background: #f2f3f5;
+  color: #1f1f1f;
+}
+
+body.theme-light .rdr-fake-prompt:hover {
+  background: #e6e8ec;
+}
+
+body.theme-light .ai-assistant-body {
+  color: #1f1f1f;
+}
+
+body.theme-light .rdr-chapter-label {
+  color: #185c37;
+}
+
+body.theme-hwp .rdr-chapter-label {
+  color: #155ca6;
+}
+
+body.theme-light .rdr-page-actions {
+  border-top-color: #e2e2e2;
+}
+
+body.theme-light .rdr-prompt-footer {
+  background: #fafafa;
+  border-top-color: #dcdcdc;
+}
+
+body.theme-light .rdr-prompt-box {
+  background: #ffffff;
+  border-color: #cccccc;
+}
+
+body.theme-light .rdr-search-input {
+  color: #1f1f1f;
+}
+
+body.theme-light .rdr-send-btn {
+  background: #217346;
+  color: #ffffff;
+}
+
+body.theme-hwp .rdr-send-btn {
+  background: #1c75d2;
+}
+
+/* ==================== Bottom 2-3 Line Stealth Reader Bar ==================== */
+/* When Mini Reader Mode is active: upper 90% shows pure fake work screen! */
+.app-root.mini-reader-mode:not(.boss-mode) .code-pane {
+  display: flex !important;
+  flex: 1 !important;
+}
+
+.app-root.mini-reader-mode:not(.boss-mode) .split-resizer,
+.app-root.mini-reader-mode:not(.boss-mode) .stealth-pane {
+  display: none !important;
+}
+
+/* Emergency Boss Mode hides even the bottom 3-line stealth bar! */
+.app-root.boss-mode .stealth-mini-bar {
+  display: none !important;
+}
+
+.stealth-mini-bar {
+  background: #1b1b1d;
+  border-top: 1px solid #38383c;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: background 0.12s;
+}
+
+.stealth-mini-bar.camouflaged {
+  background: #1e1e1e;
+}
+
+.sbar-top {
+  height: 22px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #29292d;
+  font-size: 10.5px;
+  color: #858585;
+  font-family: var(--font-mono);
+}
+
+.sbar-tag {
+  color: #9e9e9e;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbar-pct {
+  color: #6a9955;
+}
+
+.sbar-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #8c8c8c;
+  font-size: 10.5px;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.sbar-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sbar-btn.active {
+  color: #4ec9b0;
+  border-color: #2f4a3f;
+}
+
+.sbar-content {
+  padding: 5px 12px 7px;
+  min-height: 28px;
+  max-height: 76px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #d4d4d4;
+}
+
+.sbar-book-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sbar-fake-line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #6e7681;
+}
+
+/* Light Theme Bottom 3-Line Stealth Bar (Excel / HWP / Notepad) */
+body.theme-light .stealth-mini-bar {
+  background: #fafafa;
+  border-top: 1px solid #cccccc;
+}
+
+body.theme-light .sbar-top {
+  background: #f3f3f3;
+  border-bottom-color: #e0e0e0;
+  color: #666666;
+}
+
+body.theme-light .sbar-tag { color: #444444; }
+body.theme-light .sbar-pct { color: #185c37; }
+body.theme-light .sbar-btn { color: #555555; }
+body.theme-light .sbar-btn:hover { background: #e6e6e6; color: #111111; }
+body.theme-light .sbar-btn.active { color: #185c37; border-color: #b7d1c2; background: #e9f2ec; }
+body.theme-light .sbar-content { color: #222222; }
+body.theme-light .sbar-fake-line { color: #777777; }
+
+/* ==================== Saved Bookshelf Drawer ==================== */
+.rdr-shelf-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rdr-shelf-empty {
+  padding: 16px 12px;
+  font-size: 11.5px;
+  color: #858585;
+  line-height: 1.6;
+}
+
+.rdr-shelf-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px 7px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+}
+
+.rdr-shelf-item:hover {
+  background: #2a2a2e;
+}
+
+.rdr-shelf-item.active {
+  background: #1d352e;
+}
+
+.rdr-shelf-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.rdr-shelf-title {
+  font-size: 12px;
+  color: #e0e0e0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdr-shelf-item.active .rdr-shelf-title {
+  color: #8ee6cc;
+  font-weight: 600;
+}
+
+.rdr-shelf-sub {
+  font-size: 10.5px;
+  color: #858585;
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+.rdr-shelf-del {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #858585;
+  font-size: 11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rdr-shelf-del:hover {
+  background: rgba(244, 135, 113, 0.16);
+  color: #f48771;
+  border-color: rgba(244, 135, 113, 0.35);
+}
+
+body.theme-light .rdr-shelf-item {
+  border-bottom-color: #e5e5e5;
+}
+
+body.theme-light .rdr-shelf-item:hover {
+  background: #eaeaea;
+}
+
+body.theme-light .rdr-shelf-item.active {
+  background: #e2efda;
+}
+
+body.theme-light .rdr-shelf-title {
+  color: #222222;
+}
+
+body.theme-light .rdr-shelf-item.active .rdr-shelf-title {
+  color: #185c37;
+}
+
+body.theme-light .rdr-shelf-del:hover {
+  background: #f8d7da;
+  color: #842029;
+  border-color: #f1aeb5;
+}
+
+/* ==================== Native App Chrome Redesign (Excel / AI / HWP / Win11 Notepad) ==================== */
+.native-title-text,
+.excel-native-bars,
+.hwp-native-bars,
+.ai-native-sidebar,
+.excel-sheet-bar {
+  display: none;
+}
+
+/* Hide VS Code Activity Bar in all 4 non-VSCode themes */
+body.theme-excel .activity-bar,
+body.theme-ai .activity-bar,
+body.theme-hwp .activity-bar,
+body.theme-notepad .activity-bar {
+  display: none !important;
+}
+
+/* Show native centered window title instead of VS Code Command Center (except when browsing web in HWP/Notepad/AI) */
+body.theme-excel .command-center,
+body.theme-hwp .command-center,
+body.theme-notepad .command-center,
+body.theme-ai .command-center {
+  display: none;
+}
+
+body.theme-excel .native-title-text,
+body.theme-hwp .native-title-text,
+body.theme-notepad .native-title-text,
+body.theme-ai .native-title-text {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* When actively on Browser tab in HWP / Notepad / AI, reveal clean URL bar */
+body.theme-hwp.on-browser-tab .command-center,
+body.theme-notepad.on-browser-tab .command-center,
+body.theme-ai.on-browser-tab .command-center {
+  display: flex;
+}
+
+body.theme-hwp.on-browser-tab .native-title-text,
+body.theme-notepad.on-browser-tab .native-title-text,
+body.theme-ai.on-browser-tab .native-title-text {
+  display: none;
+}
+
+/* -------------------- 1. Native EXCEL Chrome -------------------- */
+body.theme-excel .titlebar {
+  height: 30px;
+}
+
+body.theme-excel .menu-bar {
+  display: none;
+}
+
+body.theme-excel .native-title-text {
+  color: #ffffff;
+}
+
+body.theme-excel .excel-native-bars {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.xl-ribbon-strip {
+  height: 26px;
+  background: #f3f3f3;
+  border-bottom: 1px solid #d4d4d4;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 2px;
+  font-size: 12px;
+  color: #333333;
+}
+
+.xl-rib-tab {
+  padding: 3px 9px;
+  cursor: default;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+
+.xl-rib-tab.active {
+  color: #185c37;
+  font-weight: 700;
+  border-bottom-color: #217346;
+  background: #ffffff;
+}
+
+.xl-rib-meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: #666666;
+  padding-right: 6px;
+}
+
+.xl-formula-strip {
+  height: 25px;
+  background: #ffffff;
+  border-bottom: 1px solid #bfbfbf;
+  display: flex;
+  align-items: center;
+}
+
+.xl-cell-ref {
+  width: 58px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #d4d4d4;
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  color: #444444;
+  background: #ffffff;
+}
+
+.xl-fx-icon {
+  width: 30px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #d4d4d4;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 12px;
+  color: #666666;
+  background: #fafafa;
+}
+
+.xl-fx-input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 0 8px;
+  font-size: 12px;
+  font-family: 'Malgun Gothic', Consolas, sans-serif;
+  color: #222222;
+  background: #ffffff;
+  user-select: text;
+}
+
+.xl-fx-btn {
+  height: 100%;
+  padding: 0 8px;
+  border: none;
+  border-left: 1px solid #e0e0e0;
+  background: #fafafa;
+  color: #444444;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.xl-fx-btn:hover {
+  background: #e9f2ec;
+  color: #185c37;
+}
+
+/* Excel hides top VS Code tabs & breadcrumb, uses authentic bottom sheet tabs instead */
+body.theme-excel #stealth-tabs,
+body.theme-excel .breadcrumb {
+  display: none !important;
+}
+
+body.theme-excel .excel-sheet-bar {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  background: #f3f3f3;
+  border-top: 1px solid #bfbfbf;
+  flex-shrink: 0;
+  padding: 0 6px;
+  gap: 0;
+}
+
+.xl-sheet-arrows {
+  font-size: 9px;
+  color: #777777;
+  padding: 0 8px 0 4px;
+  user-select: none;
+}
+
+.xl-sheet-tab {
+  height: 25px;
+  padding: 0 14px;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 2px solid transparent;
+  background: #eaeaea;
+  color: #444444;
+  font-size: 11.5px;
+  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+
+.xl-sheet-tab:hover {
+  background: #e2ebe5;
+  color: #185c37;
+}
+
+.xl-sheet-tab.active {
+  background: #ffffff;
+  color: #185c37;
+  font-weight: 700;
+  border-bottom-color: #217346;
+}
+
+.xl-sheet-add {
+  width: 24px;
+  height: 22px;
+  margin-left: 4px;
+  border-radius: 9999px;
+  border: 1px solid #cccccc;
+  background: #ffffff;
+  color: #555555;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xl-sheet-add:hover {
+  background: #e2efda;
+  color: #185c37;
+  border-color: #217346;
+}
+
+/* -------------------- 2. Native AI ASSISTANT Chrome -------------------- */
+body.theme-ai .menu-bar {
+  display: none;
+}
+
+body.theme-ai .native-title-text {
+  color: #ececec;
+  font-weight: 600;
+}
+
+body.theme-ai #stealth-tabs,
+body.theme-ai .breadcrumb,
+body.theme-ai .sidebar {
+  display: none !important;
+}
+
+body.theme-ai .ai-native-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 205px;
+  background: #171717;
+  border-right: 1px solid #2a2a2a;
+  padding: 10px 8px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.ai-new-chat-btn {
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  background: #212121;
+  border: 1px solid #353535;
+  border-radius: 7px;
+  color: #ececec;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-new-chat-btn:hover {
+  background: #2c2c2c;
+}
+
+.ai-side-group {
+  font-size: 10.5px;
+  color: #777777;
+  padding: 8px 8px 3px;
+  font-weight: 600;
+}
+
+.ai-side-item {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #cfcfcf;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-side-item:hover {
+  background: #252525;
+  color: #ffffff;
+}
+
+.ai-side-item.active {
+  background: #2f2f2f;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ai-side-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #282828;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 6px;
+  padding-right: 4px;
+}
+
+.ai-side-credit {
+  font-size: 11px;
+  color: #8c8c8c;
+  font-family: var(--font-mono);
+}
+
+.ai-side-theme-btn {
+  background: #252525;
+  border: 1px solid #3a3a3a;
+  color: #cccccc;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ai-side-theme-btn:hover {
+  background: #333333;
+  color: #ffffff;
+}
+
+/* -------------------- 3. Native HWP (한글) Chrome -------------------- */
+body.theme-hwp .native-title-text {
+  color: #ffffff;
+}
+
+body.theme-hwp .hwp-native-bars {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.hwp-format-strip {
+  height: 29px;
+  background: #f5f7fa;
+  border-bottom: 1px solid #cdd4de;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #222222;
+}
+
+.hwp-fmt-box {
+  background: #ffffff;
+  border: 1px solid #c5cdd8;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: #333333;
+}
+
+.hwp-fmt-sep {
+  width: 1px;
+  height: 15px;
+  background: #cbd2dc;
+  margin: 0 2px;
+}
+
+.hwp-fmt-ico {
+  width: 22px;
+  height: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  color: #333333;
+}
+
+.hwp-nav-pill {
+  background: #ffffff;
+  border: 1px solid #c4ccd8;
+  color: #333333;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.hwp-nav-pill:hover {
+  background: #e6effa;
+  color: #155ca6;
+}
+
+.hwp-nav-pill.active {
+  background: #1c75d2;
+  border-color: #155ca6;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hwp-ruler-strip {
+  height: 20px;
+  background: #eef1f5;
+  border-bottom: 1px solid #c9d0da;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  color: #666666;
+}
+
+body.theme-hwp .breadcrumb {
+  display: none !important;
+}
+
+/* -------------------- 4. Native Windows 11 NOTEPAD Chrome -------------------- */
+body.theme-notepad .titlebar {
+  height: 32px;
+  background: #ebebeb;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+/* Keep only File, Edit, View (3 authentic Notepad menus) */
+body.theme-notepad #menu-selection,
+body.theme-notepad #menu-go,
+body.theme-notepad #menu-run,
+body.theme-notepad #menu-terminal,
+body.theme-notepad #menu-help {
+  display: none;
+}
+
+body.theme-notepad .native-title-text {
+  color: #333333;
+}
+
+body.theme-notepad .tab-bar {
+  background: #e9e9e9;
+  height: 32px;
+  padding: 4px 6px 0;
+  gap: 2px;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+body.theme-notepad .tab {
+  height: 28px;
+  border-radius: 6px 6px 0 0;
+  border: none;
+  background: transparent;
+  color: #555555;
+  font-size: 12px;
+}
+
+body.theme-notepad .tab:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+body.theme-notepad .tab.active {
+  background: #ffffff;
+  color: #111111;
+  border-top: none;
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.06);
+}
+
+body.theme-notepad .breadcrumb {
+  display: none !important;
+}

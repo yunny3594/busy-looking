@@ -106,7 +106,11 @@
 
   // Theme UI elements
   const appLogo = document.getElementById('app-logo');
+  const nativeTitleText = document.getElementById('native-title-text');
+  const excelFxInput = document.getElementById('excel-fx-input');
+  const xlBtnFilter = document.getElementById('xl-btn-filter');
   const msTabTitle = document.getElementById('ms-tab-title');
+  const readerTabTitle = document.getElementById('reader-tab-title');
   const helpTabTitle = document.getElementById('help-tab-title');
   const msHeaderPrefix = document.getElementById('ms-header-prefix');
   const msFooterPrefix = document.getElementById('ms-footer-prefix');
@@ -118,6 +122,9 @@
   const bmUrlInput = document.getElementById('bm-url-input');
   const themeModal = document.getElementById('theme-modal');
   const themeRememberChk = document.getElementById('theme-remember-chk');
+  const pasteBookModal = document.getElementById('paste-book-modal');
+  const pasteBookTitle = document.getElementById('paste-book-title');
+  const pasteBookBody = document.getElementById('paste-book-body');
 
   // ==================== Terminal Logging ====================
   function logTerminal(text, cls = '') {
@@ -141,10 +148,13 @@
     });
 
     if (state.bossMode) {
-      // Auto-pause live games & close any open modal immediately for stealth
+      // Auto-pause live games & close any open modal/mini-bar immediately for stealth
       if (extraGames.tetris) extraGames.tetris.pause();
+      if (bookReader) bookReader.forceHideMiniBar();
+      appRoot.classList.remove('mini-reader-mode');
       themeModal.classList.add('hidden');
       bmModal.classList.add('hidden');
+      pasteBookModal.classList.add('hidden');
       const tCfg = window.CamouflageThemes.THEMES[state.theme];
       window.stealthAPI.setTitle(state.theme === 'vscode' ? `${filename} - dev-workspace - Visual Studio Code` : tCfg.windowTitleBoss);
     }
@@ -161,12 +171,12 @@
       // ignore
     }
 
-    // Update body classes
-    document.body.classList.remove('theme-light', 'theme-vscode', 'theme-excel', 'theme-notepad', 'theme-hwp');
-    if (state.theme !== 'vscode') {
-      document.body.classList.add('theme-light', `theme-${state.theme}`);
+    // Update body classes (VS Code and AI are dark; Excel, Notepad, HWP are light)
+    document.body.classList.remove('theme-light', 'theme-vscode', 'theme-excel', 'theme-notepad', 'theme-hwp', 'theme-ai');
+    if (state.theme === 'vscode' || state.theme === 'ai') {
+      document.body.classList.add(`theme-${state.theme}`);
     } else {
-      document.body.classList.add('theme-vscode');
+      document.body.classList.add('theme-light', `theme-${state.theme}`);
     }
 
     // Update taskbar icon & logo
@@ -181,6 +191,7 @@
     });
     msTabTitle.textContent = tCfg.tabMs;
     browserTabTitle.textContent = tCfg.tabWeb;
+    if (readerTabTitle && tCfg.tabBook) readerTabTitle.textContent = tCfg.tabBook;
     helpTabTitle.textContent = tCfg.tabHelp;
     msHeaderPrefix.innerHTML = tCfg.msHeaderPrefix;
     msFooterPrefix.innerHTML = tCfg.msFooterPrefix;
@@ -194,8 +205,13 @@
     terminalPanel.classList.toggle('collapsed', tCfg.hideTerminalByDefault);
     sidebar.classList.toggle('collapsed', tCfg.hideSidebarByDefault);
 
-    // Hide/show code tabs (VS Code uses 3 code tabs; Excel/Notepad/HWP show single doc tab)
+    // Hide/show code tabs (VS Code uses 3 code tabs; Excel/Notepad/HWP/AI show single doc)
     document.getElementById('code-tabs').classList.toggle('hidden', state.theme !== 'vscode');
+
+    // In AI / Notepad modes, default to full-width single view so it looks 100% native
+    if (!isInit && (state.theme === 'ai' || state.theme === 'notepad')) {
+      state.splitMode = false;
+    }
 
     // Sync default web stealth filter for light vs dark theme
     state.webFilter = tCfg.defaultFilter;
@@ -281,6 +297,23 @@
     }
   }
 
+  // ==================== Stealth Book Reader Init ====================
+  const bookReader = new window.StealthBookReader({
+    rootEl: document.getElementById('view-reader'),
+    miniBarEl: document.getElementById('stealth-mini-bar'),
+    onLog: (msg, cls) => logTerminal(msg, cls),
+    onMiniBarToggle: (active, focusReaderOnClose) => {
+      appRoot.classList.toggle('mini-reader-mode', active);
+      if (active) {
+        if (extraGames.tetris) extraGames.tetris.pause();
+        state.bossMode = false;
+        applyLayout();
+      } else if (focusReaderOnClose) {
+        switchStealthTab('reader');
+      }
+    },
+  });
+
   function updateStatusBarMs() {
     if (state.bossMode) {
       stMsInfo.innerHTML = '&#x2297; 0 &nbsp;&#x26A0; 0';
@@ -298,25 +331,50 @@
     btnSplitToggle.classList.toggle('active', state.splitMode && !state.bossMode);
 
     if (state.bossMode) {
-      // Auto-pause live games & close any open modal immediately for stealth
+      // Auto-pause live games & close any open modal/mini-bar immediately for stealth
       if (extraGames.tetris) extraGames.tetris.pause();
+      if (bookReader) bookReader.forceHideMiniBar();
+      appRoot.classList.remove('mini-reader-mode');
       themeModal.classList.add('hidden');
       bmModal.classList.add('hidden');
+      pasteBookModal.classList.add('hidden');
       const tCfg = window.CamouflageThemes.THEMES[state.theme];
-      window.stealthAPI.setTitle(
+      const bossTitle =
         state.theme === 'vscode'
           ? `${state.activeCodeFile} - dev-workspace - Visual Studio Code`
-          : tCfg.windowTitleBoss
-      );
+          : tCfg.windowTitleBoss;
+      window.stealthAPI.setTitle(bossTitle);
+      if (nativeTitleText) nativeTitleText.textContent = bossTitle;
       window.stealthAPI.setBossState(true);
       urlInput.value = tCfg.bossPlaceholder;
+      if (excelFxInput) excelFxInput.value = '=SUM(C4:C11)/C12';
+      document.body.classList.remove('on-browser-tab');
       // Force mute audio immediately!
       setMute(true);
     } else {
       window.stealthAPI.setBossState(false);
       updateTitleAndUrlDisplay();
     }
+    syncNativeChrome();
     updateStatusBarMs();
+  }
+
+  function syncNativeChrome() {
+    const activeKey = state.bossMode
+      ? 'boss'
+      : bookReader && bookReader.miniBarActive
+        ? 'mini'
+        : state.activeStealthTab;
+
+    document.querySelectorAll('#excel-sheet-bar .xl-sheet-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.xlSheet === activeKey);
+    });
+    document.querySelectorAll('#ai-native-sidebar .ai-side-item').forEach((b) => {
+      b.classList.toggle('active', b.dataset.aiNav === activeKey);
+    });
+    document.querySelectorAll('#hwp-native-bars .hwp-nav-pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.hwpNav === activeKey);
+    });
   }
 
   function toggleBossMode(forceValue) {
@@ -338,6 +396,10 @@
     if (mode !== 'minesweeper' && extraGames.tetris) {
       extraGames.tetris.pause();
     }
+    if (bookReader && bookReader.miniBarActive) {
+      bookReader.forceHideMiniBar();
+      appRoot.classList.remove('mini-reader-mode');
+    }
     state.activeStealthTab = mode;
     if (state.bossMode) {
       state.bossMode = false;
@@ -355,28 +417,42 @@
 
     document.getElementById('act-browser').classList.toggle('active', mode === 'browser');
     document.getElementById('act-minesweeper').classList.toggle('active', mode === 'minesweeper');
+    document.getElementById('act-reader').classList.toggle('active', mode === 'reader');
 
     updateTitleAndUrlDisplay();
+    syncNativeChrome();
   }
 
   function updateTitleAndUrlDisplay() {
     if (state.bossMode) return;
     const tCfg = window.CamouflageThemes.THEMES[state.theme];
     urlInput.placeholder = tCfg.searchPlaceholder;
-    if (state.activeStealthTab === 'browser') {
+    const isBrowser = state.activeStealthTab === 'browser';
+    document.body.classList.toggle('on-browser-tab', isBrowser);
+
+    let titleText = tCfg.windowTitleBoss;
+    if (isBrowser) {
       urlInput.value = state.currentUrl;
-      window.stealthAPI.setTitle(
+      if (excelFxInput) excelFxInput.value = state.currentUrl;
+      titleText =
         state.theme === 'vscode'
           ? `${browserTabTitle.textContent} - dev-workspace - Visual Studio Code`
-          : tCfg.windowTitleWeb
-      );
+          : tCfg.windowTitleWeb;
+    } else if (state.activeStealthTab === 'reader') {
+      urlInput.value = '';
+      if (excelFxInput) excelFxInput.value = '=TEXTJOIN(" ", TRUE, B2:B15)';
+      titleText = tCfg.windowTitleBook || tCfg.windowTitleBoss;
     } else if (state.activeStealthTab === 'minesweeper') {
       urlInput.value = '';
-      window.stealthAPI.setTitle(tCfg.windowTitleMs);
+      if (excelFxInput) excelFxInput.value = '=SUM(C4:C11)/C12';
+      titleText = tCfg.windowTitleMs;
     } else {
       urlInput.value = '';
-      window.stealthAPI.setTitle(tCfg.windowTitleBoss);
+      if (excelFxInput) excelFxInput.value = '=SUM(C4:C11)/C12';
+      titleText = tCfg.windowTitleBoss;
     }
+    window.stealthAPI.setTitle(titleText);
+    if (nativeTitleText) nativeTitleText.textContent = titleText;
   }
 
   // ==================== Stealth Web Browser ====================
@@ -418,15 +494,18 @@
   async function applyWebFilter() {
     // Update UI button
     btnWebFilter.classList.remove('mode-text', 'mode-normal');
+    let label = 'DIM';
     if (state.webFilter === 'dim') {
-      btnWebFilter.textContent = 'DIM';
+      label = 'DIM';
     } else if (state.webFilter === 'text') {
-      btnWebFilter.textContent = 'TXT';
+      label = 'TXT';
       btnWebFilter.classList.add('mode-text');
     } else {
-      btnWebFilter.textContent = 'NORM';
+      label = 'NORM';
       btnWebFilter.classList.add('mode-normal');
     }
+    btnWebFilter.textContent = label;
+    if (xlBtnFilter) xlBtnFilter.textContent = label;
 
     try {
       if (state.injectedCssKey) {
@@ -437,7 +516,7 @@
       if (state.webFilter === 'dim') {
         css = STEALTH_CSS.dim;
       } else if (state.webFilter === 'text') {
-        css = state.theme === 'vscode' ? STEALTH_CSS.textDark : STEALTH_CSS.textLight;
+        css = (state.theme === 'vscode' || state.theme === 'ai') ? STEALTH_CSS.textDark : STEALTH_CSS.textLight;
       }
       if (css) {
         state.injectedCssKey = await webview.insertCSS(css);
@@ -479,6 +558,7 @@
     state.currentUrl = e.url;
     if (!state.bossMode && state.activeStealthTab === 'browser') {
       urlInput.value = e.url;
+      if (excelFxInput) excelFxInput.value = e.url;
     }
   });
 
@@ -487,6 +567,7 @@
       state.currentUrl = e.url;
       if (!state.bossMode && state.activeStealthTab === 'browser') {
         urlInput.value = e.url;
+        if (excelFxInput) excelFxInput.value = e.url;
       }
     }
   });
@@ -594,6 +675,7 @@
   document.getElementById('act-explorer').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
   document.getElementById('act-browser').addEventListener('click', () => switchStealthTab('browser'));
   document.getElementById('act-minesweeper').addEventListener('click', () => switchStealthTab('minesweeper'));
+  document.getElementById('act-reader').addEventListener('click', () => switchStealthTab('reader'));
   actSplit.addEventListener('click', toggleSplitMode);
   document.getElementById('act-help').addEventListener('click', () => switchStealthTab('help'));
 
@@ -756,6 +838,69 @@
     navigateTo(url, name);
   });
 
+  // ==================== Native Theme Chrome Controls (Excel / AI / HWP) ====================
+  if (excelFxInput) {
+    excelFxInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        navigateTo(excelFxInput.value);
+        excelFxInput.blur();
+      }
+    });
+    excelFxInput.addEventListener('focus', () => excelFxInput.select());
+  }
+  document.getElementById('xl-btn-back')?.addEventListener('click', () => {
+    if (webview.canGoBack()) webview.goBack();
+  });
+  document.getElementById('xl-btn-fwd')?.addEventListener('click', () => {
+    if (webview.canGoForward()) webview.goForward();
+  });
+  document.getElementById('xl-btn-reload')?.addEventListener('click', () => webview.reload());
+  xlBtnFilter?.addEventListener('click', cycleWebFilter);
+
+  document.querySelectorAll('#excel-sheet-bar .xl-sheet-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.xlSheet;
+      if (target === 'boss') toggleBossMode(true);
+      else switchStealthTab(target);
+    });
+  });
+  document.getElementById('xl-sheet-mini')?.addEventListener('click', () => bookReader.toggleMiniBar());
+
+  // HWP Format Bar Quick Nav
+  document.querySelectorAll('#hwp-native-bars .hwp-nav-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.hwpNav;
+      if (target === 'boss') toggleBossMode(true);
+      else if (target === 'mini') bookReader.toggleMiniBar();
+      else switchStealthTab(target);
+    });
+  });
+
+  // AI Native Chat History Sidebar
+  document.getElementById('ai-nav-new')?.addEventListener('click', () => switchStealthTab('reader'));
+  document.getElementById('ai-side-theme-btn')?.addEventListener('click', openThemePicker);
+  document.querySelectorAll('#ai-native-sidebar .ai-side-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.aiNav;
+      if (target === 'boss') toggleBossMode(true);
+      else if (target === 'mini') bookReader.toggleMiniBar();
+      else if (target === 'split') toggleSplitMode();
+      else switchStealthTab(target);
+    });
+  });
+
+  // Paste Book Modal
+  document.getElementById('paste-book-cancel').addEventListener('click', () => {
+    pasteBookModal.classList.add('hidden');
+  });
+  document.getElementById('paste-book-save').addEventListener('click', () => {
+    const body = pasteBookBody.value.trim();
+    if (!body) return;
+    bookReader.loadPlainText(body, pasteBookTitle.value.trim() || '붙여넣은 문서');
+    pasteBookModal.classList.add('hidden');
+  });
+
   // Statusbar interactive controls
   stTheme.addEventListener('click', openThemePicker);
   document.getElementById('theme-cancel').addEventListener('click', () => {
@@ -791,12 +936,26 @@
   document.getElementById('st-boss-btn').addEventListener('click', () => toggleBossMode());
   document.getElementById('st-boss-indicator').addEventListener('click', () => toggleBossMode());
 
-  // Local keyboard routing for active stealth game (disabled in Boss Mode or text inputs)
+  // Local keyboard routing for active stealth game / reader (disabled in Boss Mode or text inputs)
   window.addEventListener('keydown', (e) => {
     if (state.bossMode) return;
-    if (!themeModal.classList.contains('hidden') || !bmModal.classList.contains('hidden')) return;
+    if (
+      !themeModal.classList.contains('hidden') ||
+      !bmModal.classList.contains('hidden') ||
+      !pasteBookModal.classList.contains('hidden')
+    ) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+
+    if (bookReader.miniBarActive) {
+      bookReader.handleKey(e, true);
+      return;
+    }
+
+    if (state.activeStealthTab === 'reader') {
+      bookReader.handleKey(e, false);
+      return;
+    }
 
     if (state.activeStealthTab !== 'minesweeper') return;
 
@@ -826,6 +985,8 @@
       sidebar.classList.toggle('collapsed');
     } else if (action === 'toggle-split') {
       toggleSplitMode();
+    } else if (action === 'toggle-mini-reader') {
+      bookReader.toggleMiniBar();
     } else if (action === 'open-theme-picker') {
       openThemePicker();
     } else if (action.startsWith('theme-')) {

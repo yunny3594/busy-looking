@@ -11,6 +11,13 @@ contextBridge.exposeInMainWorld('stealthAPI', {
   setTitle: (title) => ipcRenderer.send('set-title', title),
   setBossState: (state) => ipcRenderer.send('set-boss-state', state),
   setThemeIcon: (theme) => ipcRenderer.send('set-theme-icon', theme),
+  openBookDialog: () => ipcRenderer.invoke('open-book-dialog'),
+  parseBookPath: (filePath) => ipcRenderer.invoke('parse-book-path', filePath),
+  booksList: () => ipcRenderer.invoke('books-list'),
+  booksLoad: (id) => ipcRenderer.invoke('books-load', id),
+  booksSaveText: (title, text) => ipcRenderer.invoke('books-save-text', title, text),
+  booksUpdateProgress: (id, pos) => ipcRenderer.invoke('books-update-progress', id, pos),
+  booksDelete: (id) => ipcRenderer.invoke('books-delete', id),
 
   onShortcut: (cb) => ipcRenderer.on('shortcut', (_e, action) => cb(action)),
   onOpacityChanged: (cb) => ipcRenderer.on('opacity-changed', (_e, val) => cb(val)),

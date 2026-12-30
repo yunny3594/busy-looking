@@ -204,7 +204,15 @@
         dropzone.classList.remove('drag-over');
         const file = e.dataTransfer?.files?.[0];
         if (!file) return;
-        if (file.path && window.stealthAPI.parseBookPath) {
+        if (window.stealthAPI.parseBookFileObject) {
+          const res = await window.stealthAPI.parseBookFileObject(file);
+          if (res && res.ok) {
+            this.shelf = res.shelf || this.shelf;
+            this.loadBook(res.book, res.meta ? res.meta.pos : 0, res.meta ? res.meta.id : null);
+          } else if (res && res.error) {
+            this.onLog(`[ERR] ${res.error}`, 'term-err');
+          }
+        } else if (file.path && window.stealthAPI.parseBookPath) {
           const res = await window.stealthAPI.parseBookPath(file.path);
           if (res && res.ok) {
             this.shelf = res.shelf || this.shelf;

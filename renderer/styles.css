@@ -4724,3 +4724,64 @@ body.theme-excel .rnk-table thead th {
 #app-logo {
   cursor: pointer;
 }
+
+/* ==================== GitHub Pages Web Mode Overrides ==================== */
+.web-mode-browser {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.is-web-mode #stealth-webview {
+  display: none !important;
+}
+
+.is-web-mode .web-mode-browser {
+  display: flex !important;
+}
+
+.is-web-mode .win-controls,
+.is-web-mode #st-ontop,
+.is-web-mode #st-mute {
+  display: none !important;
+}
+
+.web-mode-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #252528;
+  border-bottom: 1px solid #353539;
+  font-size: 11.5px;
+  color: #b5b5b5;
+  flex-shrink: 0;
+}
+
+.web-mode-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.web-mode-banner a.mini-pill {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.web-fallback-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #ffffff;
+}
+
+body.theme-light .web-mode-banner {
+  background: #f5f6f7;
+  border-bottom-color: #d4d4d4;
+  color: #444444;
+}

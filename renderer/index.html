@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>auth.service.ts - dev-workspace - Visual Studio Code</title>
+  <link id="app-favicon" rel="icon" href="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -380,6 +381,16 @@
                 partition="persist:stealthsurf"
                 allowpopups
               ></webview>
+              <div class="web-mode-browser" id="web-mode-browser">
+                <div class="web-mode-banner">
+                  <span>웹 버전에서는 일부 사이트(네이버·유튜브 등) 임베딩이 제한됩니다.</span>
+                  <div class="web-mode-banner-actions">
+                    <button class="mini-pill active" id="btn-web-open-newtab">새 탭에서 열기</button>
+                    <a class="mini-pill" href="https://github.com/yunny3594/busy-looking/releases/latest/download/busy-looking.exe" target="_blank" rel="noopener">데스크톱(.exe) 받기</a>
+                  </div>
+                </div>
+                <iframe id="web-fallback-iframe" class="web-fallback-iframe" src="https://ko.wikipedia.org/wiki/위키백과:대문" referrerpolicy="no-referrer"></iframe>
+              </div>
             </div>
 
             <!-- View 2.5: Stealth Book Reader (AI Prompt + 3-Line Bar) -->
@@ -615,6 +626,7 @@
     </div>
   </div>
 
+  <script src="web-shim.js"></script>
   <script src="fake-code.js"></script>
   <script src="themes.js"></script>
   <script src="ranking.js"></script>

@@ -2,11 +2,15 @@
 
 업무용 프로그램으로 완벽하게 위장하여 인터넷 서핑, 책 읽기, 스텔스 미니 게임 7종을 즐길 수 있는 Windows Electron 데스크톱 앱입니다.
 
-### 최신 버전 다운로드 (Windows 포터블 `.exe`, 설치 불필요)
+### 바로 실행 (보안 경고 없는 웹 버전 — 설치 불필요!)
+- **웹 버전 열기**: https://yunny3594.github.io/busy-looking/
+  - 설치·다운로드 없이 크롬/엣지에서 바로 실행 (5종 위장 테마 + 동적 파비콘 + 7종 게임 + 북 리더 + 친구 랭킹전 `team-busy` + 방명록 100% 동일 작동)
+
+### 데스크톱 버전 다운로드 (Windows 포터블 `.exe` — 네이버·유튜브 완벽 서핑 & 글로벌 `Alt+Q` 지원)
 - **바로 다운로드 (항상 최신 버전)**: https://github.com/yunny3594/busy-looking/releases/latest/download/busy-looking.exe
 - **릴리즈 목록 보기**: https://github.com/yunny3594/busy-looking/releases/latest
 
-> 처음 실행 시 Windows SmartScreen 경고가 뜨면 `추가 정보 → 실행`을 눌러 주세요.
+> `.exe` 처음 실행 시 Windows SmartScreen 경고가 뜨면 `파일 우클릭 → 속성 → 차단 해제` 체크 또는 `추가 정보 → 실행`을 눌러 주세요.
 
 ---
 

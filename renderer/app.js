@@ -83,7 +83,9 @@
   const splitResizer = document.getElementById('split-resizer');
   const terminalPanel = document.getElementById('terminal-panel');
   const terminalBody = document.getElementById('terminal-body');
+  const isWebMode = !!(window.stealthAPI && window.stealthAPI.isWebMode);
   const webview = document.getElementById('stealth-webview');
+  const webFallbackIframe = document.getElementById('web-fallback-iframe');
   const urlInput = document.getElementById('url-input');
   const loadingBar = document.getElementById('browser-loading-bar');
   const bookmarkList = document.getElementById('bookmark-list');
@@ -537,15 +539,21 @@
       browserTabTitle.textContent = disguisedName;
     }
     switchStealthTab('browser');
-    webview.loadURL(target);
+    if (isWebMode) {
+      if (webFallbackIframe) webFallbackIframe.src = target;
+    } else if (webview && typeof webview.loadURL === 'function') {
+      webview.loadURL(target);
+    }
   }
 
   function setMute(muted) {
     state.isMuted = muted;
-    try {
-      webview.setAudioMuted(muted);
-    } catch {
-      // webview might not be ready yet
+    if (!isWebMode && webview && typeof webview.setAudioMuted === 'function') {
+      try {
+        webview.setAudioMuted(muted);
+      } catch {
+        // webview might not be ready yet
+      }
     }
     stMute.textContent = `알림: ${muted ? '끔' : '켬'}`;
     btnWebMute.textContent = `MUTE: ${muted ? 'ON' : 'OFF'}`;
@@ -567,6 +575,18 @@
     }
     btnWebFilter.textContent = label;
     if (xlBtnFilter) xlBtnFilter.textContent = label;
+
+    if (isWebMode) {
+      if (webFallbackIframe) {
+        webFallbackIframe.style.filter =
+          state.webFilter === 'dim'
+            ? 'invert(0.88) hue-rotate(180deg) saturate(0.75)'
+            : state.webFilter === 'text'
+              ? 'grayscale(0.9) contrast(0.92)'
+              : 'none';
+      }
+      return;
+    }
 
     try {
       if (state.injectedCssKey) {
@@ -764,13 +784,17 @@
   });
 
   document.getElementById('btn-back').addEventListener('click', () => {
-    if (webview.canGoBack()) webview.goBack();
+    if (!isWebMode && webview.canGoBack && webview.canGoBack()) webview.goBack();
   });
   document.getElementById('btn-forward').addEventListener('click', () => {
-    if (webview.canGoForward()) webview.goForward();
+    if (!isWebMode && webview.canGoForward && webview.canGoForward()) webview.goForward();
   });
   document.getElementById('btn-reload').addEventListener('click', () => {
-    webview.reload();
+    if (isWebMode && webFallbackIframe) webFallbackIframe.src = state.currentUrl;
+    else if (webview.reload) webview.reload();
+  });
+  document.getElementById('btn-web-open-newtab')?.addEventListener('click', () => {
+    window.open(state.currentUrl || 'https://m.naver.com', '_blank', 'noopener');
   });
   btnWebFilter.addEventListener('click', cycleWebFilter);
 
@@ -779,11 +803,11 @@
   stMute.addEventListener('click', () => setMute(!state.isMuted));
   document.getElementById('btn-web-zoom-out').addEventListener('click', () => {
     state.zoomFactor = Math.max(0.5, Math.round((state.zoomFactor - 0.1) * 10) / 10);
-    webview.setZoomFactor(state.zoomFactor);
+    if (!isWebMode && webview.setZoomFactor) webview.setZoomFactor(state.zoomFactor);
   });
   document.getElementById('btn-web-zoom-in').addEventListener('click', () => {
     state.zoomFactor = Math.min(1.5, Math.round((state.zoomFactor + 0.1) * 10) / 10);
-    webview.setZoomFactor(state.zoomFactor);
+    if (!isWebMode && webview.setZoomFactor) webview.setZoomFactor(state.zoomFactor);
   });
   document.getElementById('btn-web-home').addEventListener('click', () => {
     navigateTo('https://m.naver.com', 'naver-portal.md');
@@ -911,12 +935,15 @@
     excelFxInput.addEventListener('focus', () => excelFxInput.select());
   }
   document.getElementById('xl-btn-back')?.addEventListener('click', () => {
-    if (webview.canGoBack()) webview.goBack();
+    if (!isWebMode && webview.canGoBack && webview.canGoBack()) webview.goBack();
   });
   document.getElementById('xl-btn-fwd')?.addEventListener('click', () => {
-    if (webview.canGoForward()) webview.goForward();
+    if (!isWebMode && webview.canGoForward && webview.canGoForward()) webview.goForward();
   });
-  document.getElementById('xl-btn-reload')?.addEventListener('click', () => webview.reload());
+  document.getElementById('xl-btn-reload')?.addEventListener('click', () => {
+    if (isWebMode && webFallbackIframe) webFallbackIframe.src = state.currentUrl;
+    else if (webview.reload) webview.reload();
+  });
   xlBtnFilter?.addEventListener('click', cycleWebFilter);
 
   // Left document pane switcher (Work Doc / Ranking / Guestbook)
